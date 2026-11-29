@@ -8,8 +8,7 @@
 
 # Credenciales y configuraciones privadas
 .env
-db.properties
-config.properties
+database.properties
 
 # Archivos temporales
 *.log
