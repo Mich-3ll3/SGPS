@@ -22,7 +22,7 @@ public class DataBaseConnection {
         Properties properties = new Properties();
         
         try (InputStream inputStream = DataBaseConnection.class
-                .getClassLoader().getResourceAsStream("database.properties")) {
+                .getResourceAsStream("database.properties")) {
             
             if (inputStream == null) {
                 throw new RuntimeException (
