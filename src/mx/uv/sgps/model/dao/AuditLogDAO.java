@@ -1,10 +1,5 @@
 package mx.uv.sgps.model.dao;
 
-/**
- *
- * @author m1ch3
- */
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -20,6 +15,11 @@ import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.AuditLog;
 import mx.uv.sgps.model.pojo.UserRole;
 import mx.uv.sgps.service.interfaces.IAuditLogDAO;
+
+/**
+ *
+ * @author m1ch3
+ */
 
 public class AuditLogDAO implements IAuditLogDAO {
 
