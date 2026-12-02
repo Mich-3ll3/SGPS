@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane prefWidth="800.0" prefHeight="650.0" styleClass="auth-root"
+           stylesheets="@authentication.css" xmlns="http://javafx.com/javafx/8"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="mx.uv.sgps.controller.SessionDashboardController">
+    <VBox alignment="CENTER" spacing="14.0" maxWidth="430.0" maxHeight="280.0" styleClass="auth-card">
+        <Label text="SGPS" styleClass="auth-title"/>
+        <Label fx:id="lblName" styleClass="auth-title" wrapText="true"/>
+        <Label fx:id="lblRole" styleClass="auth-subtitle"/>
+        <Label text="Sesión iniciada. Panel temporal mientras se integran los módulos." wrapText="true"/>
+        <Button text="Cerrar sesión" maxWidth="Infinity" styleClass="primary-button" onAction="#handleLogout"/>
+    </VBox>
+</StackPane>
