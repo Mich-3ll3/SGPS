@@ -59,10 +59,6 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
     private static final String SELECT_STAFF_BY_ID_QUERY =
             SELECT_STAFF_QUERY + "WHERE u.id = ?";
 
-    private static final String UPDATE_STAFF_QUERY =
-            "UPDATE PERSONAL_ADMINISTRATIVO SET numero_personal = ? "
-            + "WHERE usuario_id = ?";
-
     @Override
     public int create(AdministrativeStaff administrativeStaff) throws DataAccessException {
 
@@ -215,49 +211,6 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
         }
 
         return optionalStaff;
-    }
-
-    @Override
-    public int update(AdministrativeStaff administrativeStaff) throws DataAccessException {
-
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return update(administrativeStaff, connection);
-
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error de conexión al actualizar personal administrativo.",
-                    exception);
-
-            throw new DataAccessException(
-                    "Error al actualizar personal administrativo.", exception);
-        }
-    }
-
-    public int update(AdministrativeStaff administrativeStaff,
-            Connection connection) throws DataAccessException {
-
-        int result = FAILURE;
-
-        try (PreparedStatement statement = connection.prepareStatement(UPDATE_STAFF_QUERY)) {
-
-            statement.setString(1, administrativeStaff.getPersonnelNumber());
-            statement.setInt(2, administrativeStaff.getUserId());
-
-            int affectedRows = statement.executeUpdate();
-
-            if (affectedRows > 0) {
-                result = SUCCESS;
-            }
-
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al actualizar personal administrativo.", exception);
-
-            throw new DataAccessException(
-                    "Error al actualizar personal administrativo.", exception);
-        }
-
-        return result;
     }
 
     private Optional<AdministrativeStaff> buildOptionalAdministrativeStaff(ResultSet resultSet) 

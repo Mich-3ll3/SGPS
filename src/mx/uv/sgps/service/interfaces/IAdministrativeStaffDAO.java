@@ -22,7 +22,5 @@ public interface IAdministrativeStaffDAO {
     List<AdministrativeStaff> search(String searchTerm) throws DataAccessException;
 
     Optional<AdministrativeStaff> findById(int userId) throws DataAccessException;
-
-    int update(AdministrativeStaff administrativeStaff) throws DataAccessException;
     
 }
