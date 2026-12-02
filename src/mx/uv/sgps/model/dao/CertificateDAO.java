@@ -15,6 +15,7 @@ import mx.uv.sgps.model.dataaccess.DataBaseConnection;
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.Certificate;
 import mx.uv.sgps.model.pojo.CertificateStatus;
+import mx.uv.sgps.model.pojo.CertificateReviewDetails;
 import mx.uv.sgps.service.interfaces.ICertificateDAO;
 
 /**
@@ -29,6 +30,20 @@ public class CertificateDAO implements ICertificateDAO {
     private static final int SUCCESS = 1;
     private static final int FAILURE = -1;
 
+    private static final String SELECT_ACADEMIC_PROGRESS_QUERY =
+        "SELECT g.inscripcion_id, "
+        + "COUNT(*) AS required_guards, "
+        + "COUNT(ast.guardia_id) AS recorded_guards, "
+        + "SUM(CASE WHEN ast.estado = 'ASISTIO' "
+        + "THEN 1 ELSE 0 END) AS attended_guards, "
+        + "SUM(CASE WHEN ast.estado = 'ASISTIO' "
+        + "THEN TIME_TO_SEC(TIMEDIFF(g.hora_fin, g.hora_inicio)) "
+        + "ELSE 0 END) AS attended_seconds "
+        + "FROM GUARDIA g "
+        + "LEFT JOIN ASISTENCIA ast ON g.id = ast.guardia_id "
+        + "WHERE TIMESTAMP(g.fecha, g.hora_fin) <= CURRENT_TIMESTAMP "
+        + "GROUP BY g.inscripcion_id";
+    
     private static final String SELECT_CERTIFICATE_QUERY =
             "SELECT c.id, c.inscripcion_id, c.ruta_archivo, "
             + "c.fecha_subida, c.comentario_estudiante, c.estado, "
@@ -42,6 +57,60 @@ public class CertificateDAO implements ICertificateDAO {
 
     private static final String SELECT_CERTIFICATE_BY_ID_QUERY =
             SELECT_CERTIFICATE_QUERY
+            + "WHERE c.id = ?";
+    
+    private static final String SELECT_REVIEW_DETAILS_QUERY =
+        "SELECT c.id, c.inscripcion_id, c.ruta_archivo, "
+        + "c.fecha_subida, c.comentario_estudiante, c.estado, "
+        + "c.comentario_revision, c.revisor_id, c.fecha_revision, "
+        + "e.usuario_id AS student_id, "
+        + "e.matricula, "
+        + "CONCAT_WS(' ', u.nombre, u.apellido_paterno, "
+        + "u.apellido_materno) AS student_name, "
+        + "ee.nombre AS course_name, "
+        + "cu.nrc, "
+        + "a.nombre AS area_name, "
+        + "i.estado AS enrollment_status, "
+        + "i.calificacion, "
+        + "CASE WHEN ap.required_guards > 0 "
+        + "AND ap.required_guards = ap.recorded_guards "
+        + "THEN ROUND(ap.attended_guards * 100.0 "
+        + "/ ap.required_guards, 2) "
+        + "ELSE NULL END AS attendance_percentage, "
+        + "COALESCE(ROUND(ap.attended_seconds / 3600.0, 2), "
+        + "0.00) AS fulfilled_hours "
+        + "FROM CONSTANCIA c "
+        + "INNER JOIN INSCRIPCION i ON c.inscripcion_id = i.id "
+        + "INNER JOIN ASIGNACION_AREA aa "
+        + "ON i.asignacion_area_id = aa.id "
+        + "INNER JOIN ESTUDIANTE e "
+        + "ON aa.estudiante_id = e.usuario_id "
+        + "INNER JOIN USUARIO u ON e.usuario_id = u.id "
+        + "INNER JOIN CURSO cu ON i.curso_id = cu.id "
+        + "INNER JOIN EXPERIENCIA_EDUCATIVA ee "
+        + "ON cu.experiencia_educativa_id = ee.id "
+        + "INNER JOIN AREA a ON cu.area_id = a.id "
+        + "LEFT JOIN (" + SELECT_ACADEMIC_PROGRESS_QUERY + ") ap "
+        + "ON i.id = ap.inscripcion_id ";
+    
+    private static final String SELECT_PENDING_REVIEW_DETAILS_QUERY =
+        SELECT_REVIEW_DETAILS_QUERY
+        + "WHERE c.estado = 'EN_REVISION' "
+        + "ORDER BY c.fecha_subida ASC, c.id ASC";
+
+    private static final String SEARCH_PENDING_REVIEW_DETAILS_QUERY =
+            SELECT_REVIEW_DETAILS_QUERY
+            + "WHERE c.estado = 'EN_REVISION' "
+            + "AND (e.matricula LIKE ? "
+            + "OR CONCAT_WS(' ', u.nombre, u.apellido_paterno, "
+            + "u.apellido_materno) LIKE ? "
+            + "OR ee.nombre LIKE ? "
+            + "OR cu.nrc LIKE ? "
+            + "OR a.nombre LIKE ?) "
+            + "ORDER BY c.fecha_subida ASC, c.id ASC";
+
+    private static final String SELECT_REVIEW_DETAILS_BY_ID_QUERY =
+            SELECT_REVIEW_DETAILS_QUERY
             + "WHERE c.id = ?";
 
     private static final String SEARCH_PENDING_CERTIFICATES_QUERY =
@@ -166,6 +235,105 @@ public class CertificateDAO implements ICertificateDAO {
 
         return optionalCertificate;
     }
+    
+    @Override
+    public List<CertificateReviewDetails> findAllPendingReviewDetails()
+            throws DataAccessException {
+
+        List<CertificateReviewDetails> reviewDetailsList =
+                new ArrayList<>();
+
+        try (Connection connection = DataBaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        SELECT_PENDING_REVIEW_DETAILS_QUERY);
+                ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                reviewDetailsList.add(buildReviewDetails(resultSet));
+            }
+
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE,
+                    "Error al consultar los detalles de las constancias.",
+                    exception);
+
+            throw new DataAccessException(
+                    "Error al consultar los detalles de las constancias.",
+                    exception);
+        }
+
+        return reviewDetailsList;
+    }
+    
+    @Override
+    public Optional<CertificateReviewDetails> findReviewDetailsById(
+            int id) throws DataAccessException {
+
+        Optional<CertificateReviewDetails> optionalReviewDetails =
+                Optional.empty();
+
+        try (Connection connection = DataBaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        SELECT_REVIEW_DETAILS_BY_ID_QUERY)) {
+
+            statement.setInt(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                optionalReviewDetails =
+                        buildOptionalReviewDetails(resultSet);
+            }
+
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE,
+                    "Error al consultar la información académica.",
+                    exception);
+
+            throw new DataAccessException(
+                    "Error al consultar la información académica.",
+                    exception);
+        }
+
+        return optionalReviewDetails;
+    }
+    
+    @Override
+    public List<CertificateReviewDetails> searchPendingReviewDetails(String searchTerm) 
+            throws DataAccessException {
+
+        List<CertificateReviewDetails> reviewDetailsList =
+                new ArrayList<>();
+
+        String searchPattern = "%" + searchTerm + "%";
+
+        try (Connection connection = DataBaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        SEARCH_PENDING_REVIEW_DETAILS_QUERY)) {
+
+            statement.setString(1, searchPattern);
+            statement.setString(2, searchPattern);
+            statement.setString(3, searchPattern);
+            statement.setString(4, searchPattern);
+            statement.setString(5, searchPattern);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+                    reviewDetailsList.add(buildReviewDetails(resultSet));
+                }
+            }
+
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE,
+                    "Error al buscar los detalles de las constancias.",
+                    exception);
+
+            throw new DataAccessException(
+                    "Error al buscar los detalles de las constancias.",
+                    exception);
+        }
+
+        return reviewDetailsList;
+    }
 
     @Override
     public int validate(Certificate certificate) throws DataAccessException {
@@ -266,5 +434,59 @@ public class CertificateDAO implements ICertificateDAO {
         }
 
         return certificate;
+    }
+    
+    private Optional<CertificateReviewDetails> buildOptionalReviewDetails(ResultSet resultSet) 
+            throws SQLException {
+
+        Optional<CertificateReviewDetails> optionalReviewDetails =
+                Optional.empty();
+
+        if (resultSet.next()) {
+            optionalReviewDetails = Optional.of(
+                    buildReviewDetails(resultSet));
+        }
+
+        return optionalReviewDetails;
+    }
+    
+    private CertificateReviewDetails buildReviewDetails(ResultSet resultSet) throws SQLException {
+
+        CertificateReviewDetails reviewDetails =
+                new CertificateReviewDetails();
+
+        reviewDetails.setCertificate(buildCertificate(resultSet));
+
+        reviewDetails.setStudentId(
+                resultSet.getInt("student_id"));
+
+        reviewDetails.setEnrollmentNumber(
+                resultSet.getString("matricula"));
+
+        reviewDetails.setStudentName(
+                resultSet.getString("student_name"));
+
+        reviewDetails.setCourseName(
+                resultSet.getString("course_name"));
+
+        reviewDetails.setNrc(
+                resultSet.getString("nrc"));
+
+        reviewDetails.setAreaName(
+                resultSet.getString("area_name"));
+
+        reviewDetails.setEnrollmentStatus(
+                resultSet.getString("enrollment_status"));
+
+        reviewDetails.setGrade(
+                resultSet.getBigDecimal("calificacion"));
+
+        reviewDetails.setAttendancePercentage(
+                resultSet.getBigDecimal("attendance_percentage"));
+
+        reviewDetails.setFulfilledHours(
+                resultSet.getBigDecimal("fulfilled_hours"));
+
+        return reviewDetails;
     }
 }
