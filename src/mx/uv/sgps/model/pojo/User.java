@@ -10,7 +10,6 @@ public class User {
     
     private int id;
     private String institutionalEmail;
-    private String password;
     private String firstName;
     private String paternalSurname;
     private String maternalSurname;
@@ -43,14 +42,6 @@ public class User {
 
     public void setInstitutionalEmail(String institutionalEmail) {
         this.institutionalEmail = institutionalEmail;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public String getFirstName() {
