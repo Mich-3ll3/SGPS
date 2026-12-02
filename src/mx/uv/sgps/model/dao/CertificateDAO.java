@@ -1,0 +1,270 @@
+package mx.uv.sgps.model.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import mx.uv.sgps.model.dataaccess.DataBaseConnection;
+import mx.uv.sgps.model.exception.DataAccessException;
+import mx.uv.sgps.model.pojo.Certificate;
+import mx.uv.sgps.model.pojo.CertificateStatus;
+import mx.uv.sgps.service.interfaces.ICertificateDAO;
+
+/**
+ *
+ * @author m1ch3
+ */
+
+public class CertificateDAO implements ICertificateDAO {
+
+    private static final Logger LOGGER = Logger.getLogger(CertificateDAO.class.getName());
+
+    private static final int SUCCESS = 1;
+    private static final int FAILURE = -1;
+
+    private static final String SELECT_CERTIFICATE_QUERY =
+            "SELECT c.id, c.inscripcion_id, c.ruta_archivo, "
+            + "c.fecha_subida, c.comentario_estudiante, c.estado, "
+            + "c.comentario_revision, c.revisor_id, c.fecha_revision "
+            + "FROM CONSTANCIA c ";
+
+    private static final String SELECT_PENDING_CERTIFICATES_QUERY =
+            SELECT_CERTIFICATE_QUERY
+            + "WHERE c.estado = 'EN_REVISION' "
+            + "ORDER BY c.fecha_subida ASC, c.id ASC";
+
+    private static final String SELECT_CERTIFICATE_BY_ID_QUERY =
+            SELECT_CERTIFICATE_QUERY
+            + "WHERE c.id = ?";
+
+    private static final String SEARCH_PENDING_CERTIFICATES_QUERY =
+            SELECT_CERTIFICATE_QUERY
+            + "INNER JOIN INSCRIPCION i ON c.inscripcion_id = i.id "
+            + "INNER JOIN ASIGNACION_AREA aa "
+            + "ON i.asignacion_area_id = aa.id "
+            + "INNER JOIN ESTUDIANTE e ON aa.estudiante_id = e.usuario_id "
+            + "INNER JOIN USUARIO u ON e.usuario_id = u.id "
+            + "INNER JOIN CURSO cu ON i.curso_id = cu.id "
+            + "INNER JOIN EXPERIENCIA_EDUCATIVA ee "
+            + "ON cu.experiencia_educativa_id = ee.id "
+            + "INNER JOIN AREA a ON cu.area_id = a.id "
+            + "WHERE c.estado = 'EN_REVISION' "
+            + "AND (e.matricula LIKE ? "
+            + "OR CONCAT_WS(' ', u.nombre, u.apellido_paterno, "
+            + "u.apellido_materno) LIKE ? "
+            + "OR ee.nombre LIKE ? "
+            + "OR cu.nrc LIKE ? "
+            + "OR a.nombre LIKE ?) "
+            + "ORDER BY c.fecha_subida ASC, c.id ASC";
+
+    private static final String VALIDATE_CERTIFICATE_QUERY =
+            "UPDATE CONSTANCIA c "
+            + "INNER JOIN INSCRIPCION i ON c.inscripcion_id = i.id "
+            + "SET c.estado = ?, "
+            + "c.comentario_revision = ?, "
+            + "c.revisor_id = ?, "
+            + "c.fecha_revision = CURRENT_TIMESTAMP "
+            + "WHERE c.id = ? "
+            + "AND c.estado = 'EN_REVISION' "
+            + "AND (? = 'RECHAZADA' "
+            + "OR (? = 'APROBADA' AND i.estado = 'APROBADO'))";
+
+    @Override
+    public List<Certificate> findAllPending() throws DataAccessException {
+
+        List<Certificate> certificateList = new ArrayList<>();
+
+        try (Connection connection = DataBaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        SELECT_PENDING_CERTIFICATES_QUERY);
+                ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                certificateList.add(buildCertificate(resultSet));
+            }
+
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE,
+                    "Error al consultar las constancias en revisión.",
+                    exception);
+
+            throw new DataAccessException(
+                    "Error al consultar las constancias en revisión.",
+                    exception);
+        }
+
+        return certificateList;
+    }
+
+    @Override
+    public List<Certificate> searchPending(String searchTerm) throws DataAccessException {
+
+        List<Certificate> certificateList = new ArrayList<>();
+        String searchPattern = "%" + searchTerm + "%";
+
+        try (Connection connection = DataBaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        SEARCH_PENDING_CERTIFICATES_QUERY)) {
+
+            statement.setString(1, searchPattern);
+            statement.setString(2, searchPattern);
+            statement.setString(3, searchPattern);
+            statement.setString(4, searchPattern);
+            statement.setString(5, searchPattern);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+                    certificateList.add(buildCertificate(resultSet));
+                }
+            }
+
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE,
+                    "Error al buscar constancias en revisión.",
+                    exception);
+
+            throw new DataAccessException(
+                    "Error al buscar constancias en revisión.",
+                    exception);
+        }
+
+        return certificateList;
+    }
+
+    @Override
+    public Optional<Certificate> findById(int id) throws DataAccessException {
+
+        Optional<Certificate> optionalCertificate = Optional.empty();
+
+        try (Connection connection = DataBaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(
+                        SELECT_CERTIFICATE_BY_ID_QUERY)) {
+
+            statement.setInt(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                optionalCertificate = buildOptionalCertificate(resultSet);
+            }
+
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE,
+                    "Error al consultar la constancia seleccionada.",
+                    exception);
+
+            throw new DataAccessException(
+                    "Error al consultar la constancia seleccionada.",
+                    exception);
+        }
+
+        return optionalCertificate;
+    }
+
+    @Override
+    public int validate(Certificate certificate) throws DataAccessException {
+
+        try (Connection connection = DataBaseConnection.getConnection()) {
+
+            return validate(certificate, connection);
+
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE,
+                    "Error de conexión al validar la constancia.",
+                    exception);
+
+            throw new DataAccessException(
+                    "Error al validar la constancia.", exception);
+        }
+    }
+
+    public int validate(Certificate certificate, Connection connection) throws DataAccessException {
+
+        int result = FAILURE;
+        String status = certificate.getStatus().name();
+
+        try (PreparedStatement statement = connection.prepareStatement(
+                VALIDATE_CERTIFICATE_QUERY)) {
+
+            statement.setString(1, status);
+            statement.setString(2, certificate.getReviewComment());
+            statement.setInt(3, certificate.getReviewerId());
+            statement.setInt(4, certificate.getId());
+            statement.setString(5, status);
+            statement.setString(6, status);
+
+            int affectedRows = statement.executeUpdate();
+
+            if (affectedRows > 0) {
+                result = SUCCESS;
+            }
+
+        } catch (SQLException exception) {
+            LOGGER.log(Level.SEVERE,
+                    "Error al guardar el dictamen de la constancia.",
+                    exception);
+
+            throw new DataAccessException(
+                    "Error al guardar el dictamen de la constancia.",
+                    exception);
+        }
+
+        return result;
+    }
+
+    private Optional<Certificate> buildOptionalCertificate(ResultSet resultSet) 
+            throws SQLException {
+
+        Optional<Certificate> optionalCertificate = Optional.empty();
+
+        if (resultSet.next()) {
+            optionalCertificate = Optional.of(
+                    buildCertificate(resultSet));
+        }
+
+        return optionalCertificate;
+    }
+
+    private Certificate buildCertificate(ResultSet resultSet) throws SQLException {
+
+        Certificate certificate = new Certificate();
+
+        certificate.setId(resultSet.getInt("id"));
+        certificate.setEnrollmentId(
+                resultSet.getInt("inscripcion_id"));
+        certificate.setFilePath(
+                resultSet.getString("ruta_archivo"));
+        certificate.setStudentComment(
+                resultSet.getString("comentario_estudiante"));
+        certificate.setStatus(
+                CertificateStatus.valueOf(
+                        resultSet.getString("estado")));
+        certificate.setReviewComment(
+                resultSet.getString("comentario_revision"));
+
+        int reviewerId = resultSet.getInt("revisor_id");
+
+        if (!resultSet.wasNull()) {
+            certificate.setReviewerId(reviewerId);
+        }
+
+        Timestamp uploadDate = resultSet.getTimestamp("fecha_subida");
+        Timestamp reviewDate = resultSet.getTimestamp("fecha_revision");
+
+        if (uploadDate != null) {
+            certificate.setUploadDate(uploadDate.toLocalDateTime());
+        }
+
+        if (reviewDate != null) {
+            certificate.setReviewDate(reviewDate.toLocalDateTime());
+        }
+
+        return certificate;
+    }
+}
