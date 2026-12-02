@@ -261,7 +261,7 @@ public class UserDAO implements IUserDAO {
         return optionalUser;
     }
 
-    private User buildUser(ResultSet resultSet) throws SQLException {
+    static User buildUser(ResultSet resultSet) throws SQLException {
 
         User user = new User();
 
