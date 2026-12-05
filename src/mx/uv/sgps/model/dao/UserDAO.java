@@ -48,9 +48,9 @@ public class UserDAO implements IUserDAO {
             "SELECT id FROM USUARIO WHERE correo_institucional = ?";
 
     private static final String UPDATE_USER_QUERY =
-            "UPDATE USUARIO SET correo_institucional = ?, "
-            + "nombre = ?, apellido_paterno = ?, apellido_materno = ? "
-            + "WHERE id = ?";
+        "UPDATE USUARIO SET nombre = ?, "
+        + "apellido_paterno = ?, apellido_materno = ? "
+        + "WHERE id = ?";
 
     private static final String UPDATE_USER_STATUS_QUERY =
             "UPDATE USUARIO SET estado = ? WHERE id = ?";
@@ -166,19 +166,17 @@ public class UserDAO implements IUserDAO {
         }
     }
 
-    public int update(User user, Connection connection)
-            throws DataAccessException {
+    public int update(User user, Connection connection) throws DataAccessException {
 
         int result = FAILURE;
 
         try (PreparedStatement statement =
                 connection.prepareStatement(UPDATE_USER_QUERY)) {
-
-            statement.setString(1, user.getInstitutionalEmail());
-            statement.setString(2, user.getFirstName());
-            statement.setString(3, user.getPaternalSurname());
-            statement.setString(4, user.getMaternalSurname());
-            statement.setInt(5, user.getId());
+            
+            statement.setString(1, user.getFirstName());
+            statement.setString(2, user.getPaternalSurname());
+            statement.setString(3, user.getMaternalSurname());
+            statement.setInt(4, user.getId());
 
             if (statement.executeUpdate() > 0) {
                 result = SUCCESS;
@@ -261,7 +259,7 @@ public class UserDAO implements IUserDAO {
         return optionalUser;
     }
 
-    private User buildUser(ResultSet resultSet) throws SQLException {
+    static User buildUser(ResultSet resultSet) throws SQLException {
 
         User user = new User();
 

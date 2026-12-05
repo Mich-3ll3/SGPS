@@ -2,23 +2,26 @@ package mx.uv.sgps.model.pojo;
 
 /**
  *
- * @author brian
+ * @author m1ch3
  */
-public class Area {
 
+public class Area {
+    
     private int id;
     private String code;
     private String name;
     private String description;
     private int capacity;
+    private RecordStatus status;
 
     public Area() {
     }
 
-    public Area(String code, String name, int capacity) {
+    public Area(String code, String name, String description) {
         this.code = code;
         this.name = name;
-        this.capacity = capacity;
+        this.description = description;
+        this.status = RecordStatus.ACTIVO;
     }
 
     public int getId() {
@@ -61,4 +64,13 @@ public class Area {
         this.capacity = capacity;
     }
 
+    public RecordStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(RecordStatus status) {
+        this.status = status;
+    }
+    
+    
 }
