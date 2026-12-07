@@ -6,6 +6,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -47,6 +50,10 @@ public class UserDAO implements IUserDAO {
 
     private static final String UPDATE_USER_STATUS_QUERY =
             "UPDATE USUARIO SET estado = ? WHERE id = ?";
+
+    private static final String SELECT_ACTIVE_EMAILS_BY_ROLE_QUERY =
+            "SELECT correo_institucional FROM USUARIO WHERE rol = ? AND estado = "
+            + "'ACTIVO' ORDER BY correo_institucional";
 
     private final Connection connection;
 
@@ -178,6 +185,31 @@ public class UserDAO implements IUserDAO {
         }
 
         return Optional.empty();
+    }
+
+    @Override
+    public List<String> findActiveEmailsByRole(UserRole role) throws DataAccessException {
+        List<String> emails = new ArrayList<>();
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(SELECT_ACTIVE_EMAILS_BY_ROLE_QUERY)) {
+            statement.setString(1, role.name());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    emails.add(resultSet.getString(1));
+                }
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException(
+                    "Error al consultar los correos de los usuarios.", exception);
+        }
+
+        if (emails.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        return emails;
     }
 
     static User buildUser(ResultSet resultSet) throws SQLException {
