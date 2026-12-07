@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="form" spacing="18" styleClass="dashboard" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../student-management.css"
+      prefWidth="760" fx:controller="mx.uv.sgps.controller.GuardFormController">
+    <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+    <Label text="GESTIÓN ACADÉMICA / GUARDIAS" styleClass="eyebrow"/>
+    <Label fx:id="lblTitle" text="Registrar guardia" styleClass="page-title"/>
+    <Label text="La guardia debe estar dentro del horario del curso y no traslaparse con otra del estudiante." styleClass="muted" wrapText="true"/>
+    <VBox spacing="18" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="24" right="26" bottom="24" left="26"/></padding>
+        <Label text="Los campos marcados con * son obligatorios." styleClass="muted"/>
+        <Separator/>
+        <HBox spacing="22">
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Área *" styleClass="field-label"/>
+                <ComboBox fx:id="cmbArea" promptText="Selecciona un área" maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Curso *" styleClass="field-label"/>
+                <ComboBox fx:id="cmbCourse" promptText="Selecciona un curso" maxWidth="Infinity"/>
+            </VBox>
+        </HBox>
+        <VBox spacing="6">
+            <Label text="Estudiante *" styleClass="field-label"/>
+            <ComboBox fx:id="cmbStudent" promptText="Selecciona un estudiante" maxWidth="Infinity"/>
+        </VBox>
+        <Label fx:id="lblSchedule" text="" styleClass="muted" wrapText="true"/>
+        <HBox spacing="22">
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Fecha *" styleClass="field-label"/>
+                <DatePicker fx:id="dpDate" maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Hora de inicio * (HH:mm)" styleClass="field-label"/>
+                <TextField fx:id="txtStart" promptText="08:00"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Hora de fin * (HH:mm)" styleClass="field-label"/>
+                <TextField fx:id="txtEnd" promptText="10:00"/>
+            </VBox>
+        </HBox>
+        <Separator/>
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button text="Cancelar" onAction="#handleCancel" styleClass="outline-button"/>
+            <Button fx:id="btnSave" text="Registrar" onAction="#handleSave" styleClass="primary-button"/>
+        </HBox>
+    </VBox>
+</VBox>
