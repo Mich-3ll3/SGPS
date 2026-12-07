@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="courseList" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../student-management.css"
+      fx:controller="mx.uv.sgps.controller.ManageCourseDashboardController" styleClass="dashboard">
+    <Label text="GESTIÓN ACADÉMICA / CURSOS" styleClass="eyebrow"/>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Gestión de cursos" styleClass="page-title"/>
+            <Label text="Consulta, modifica y cambia el estado de los cursos registrados." styleClass="muted" wrapText="true"/>
+        </VBox>
+        <Button text="Cambiar estado" onAction="#handleChangeStatus" styleClass="status-button"/>
+        <Button text="Modificar curso" onAction="#handleEdit" styleClass="primary-button"/>
+    </HBox>
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <TextField fx:id="txtSearch" promptText="Buscar por NRC, experiencia educativa o tutor..." HBox.hgrow="ALWAYS" onAction="#handleSearch"/>
+        <ComboBox fx:id="cmbStatus" prefWidth="160"/>
+        <ComboBox fx:id="cmbArea" prefWidth="200"/>
+        <Button text="Buscar" onAction="#handleSearch" styleClass="primary-button"/>
+    </HBox>
+    <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Registros" styleClass="section-title"/>
+                <Label text="Selecciona un curso para modificarlo o cambiar su estado." styleClass="muted"/>
+            </VBox>
+            <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+        </HBox>
+        <TableView fx:id="tblCourses" VBox.vgrow="ALWAYS" prefHeight="380">
+            <columns>
+                <TableColumn fx:id="colNrc" text="NRC" prefWidth="80"/>
+                <TableColumn fx:id="colSubject" text="EXPERIENCIA EDUCATIVA" prefWidth="210"/>
+                <TableColumn fx:id="colArea" text="ÁREA" prefWidth="140"/>
+                <TableColumn fx:id="colTutor" text="TUTOR" prefWidth="170"/>
+                <TableColumn fx:id="colPeriod" text="PERIODO" prefWidth="80"/>
+                <TableColumn fx:id="colCapacity" text="CUPO" prefWidth="80"/>
+                <TableColumn fx:id="colStatus" text="ESTADO" prefWidth="90"/>
+            </columns>
+            <placeholder><Label text="No hay cursos para mostrar." styleClass="muted"/></placeholder>
+        </TableView>
+    </VBox>
+</VBox>
