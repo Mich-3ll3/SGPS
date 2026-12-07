@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="assignmentList" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../student-management.css"
+      fx:controller="mx.uv.sgps.controller.AreaAssignmentDashboardController" styleClass="dashboard">
+    <Label text="GESTIÓN ACADÉMICA / ASIGNACIÓN DE ÁREAS" styleClass="eyebrow"/>
+    <VBox spacing="5">
+        <Label text="Asignación de áreas" styleClass="page-title"/>
+        <Label text="Asigna o reasigna el área de los estudiantes activos." styleClass="muted" wrapText="true"/>
+    </VBox>
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <TextField fx:id="txtSearch" promptText="Buscar por matrícula o nombre..." HBox.hgrow="ALWAYS" onAction="#handleSearch"/>
+        <Button text="Buscar" onAction="#handleSearch" styleClass="primary-button"/>
+    </HBox>
+    <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Estudiantes" styleClass="section-title"/>
+                <Label text="Selecciona un estudiante para asignarle un área." styleClass="muted"/>
+            </VBox>
+            <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+        </HBox>
+        <TableView fx:id="tblStudents" VBox.vgrow="ALWAYS" prefHeight="300">
+            <columns>
+                <TableColumn fx:id="colEnrollment" text="MATRÍCULA" prefWidth="130"/>
+                <TableColumn fx:id="colName" text="NOMBRE" prefWidth="330"/>
+                <TableColumn fx:id="colArea" text="ÁREA VIGENTE" prefWidth="260"/>
+            </columns>
+            <placeholder><Label text="No hay estudiantes para mostrar." styleClass="muted"/></placeholder>
+        </TableView>
+    </VBox>
+    <VBox spacing="12" styleClass="card">
+        <padding><Insets top="18" right="16" bottom="16" left="16"/></padding>
+        <Label text="Nueva asignación" styleClass="section-title"/>
+        <HBox spacing="22">
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Área *" styleClass="field-label"/>
+                <ComboBox fx:id="cmbArea" promptText="Selecciona un área" maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Comentario" styleClass="field-label"/>
+                <TextField fx:id="txtComment" promptText="Comentario de la asignación"/>
+            </VBox>
+        </HBox>
+        <HBox alignment="CENTER_RIGHT">
+            <Button fx:id="btnSave" text="Asignar" onAction="#handleSave" styleClass="primary-button"/>
+        </HBox>
+    </VBox>
+</VBox>
