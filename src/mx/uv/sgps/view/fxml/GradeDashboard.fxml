@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="gradeList" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../student-management.css"
+      fx:controller="mx.uv.sgps.controller.GradeDashboardController" styleClass="dashboard">
+    <Label text="GESTIÓN ACADÉMICA / CALIFICACIONES" styleClass="eyebrow"/>
+    <VBox spacing="5">
+        <Label text="Calificaciones" styleClass="page-title"/>
+        <Label text="Registra la calificación final de los estudiantes inscritos en tus cursos." styleClass="muted" wrapText="true"/>
+    </VBox>
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <Label text="Curso" styleClass="field-label" minWidth="-Infinity"/>
+        <ComboBox fx:id="cmbCourse" promptText="Selecciona un curso" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+    </HBox>
+    <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Estudiantes inscritos" styleClass="section-title"/>
+                <Label text="Selecciona un estudiante para capturar su calificación." styleClass="muted"/>
+            </VBox>
+            <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+        </HBox>
+        <TableView fx:id="tblStudents" VBox.vgrow="ALWAYS" prefHeight="300">
+            <columns>
+                <TableColumn fx:id="colEnrollment" text="MATRÍCULA" prefWidth="130"/>
+                <TableColumn fx:id="colName" text="NOMBRE" prefWidth="320"/>
+                <TableColumn fx:id="colGrade" text="CALIFICACIÓN" prefWidth="130"/>
+                <TableColumn fx:id="colStatus" text="ESTADO" prefWidth="150"/>
+            </columns>
+            <placeholder><Label text="No hay estudiantes para mostrar." styleClass="muted"/></placeholder>
+        </TableView>
+    </VBox>
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+        <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+        <Label text="Calificación (0 a 10)" styleClass="field-label"/>
+        <TextField fx:id="txtGrade" promptText="Ej. 8.5" prefWidth="120"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Guardar calificación" onAction="#handleSave" styleClass="primary-button"/>
+    </HBox>
+</VBox>
