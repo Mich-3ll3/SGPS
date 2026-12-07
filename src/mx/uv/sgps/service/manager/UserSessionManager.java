@@ -3,6 +3,7 @@ package mx.uv.sgps.service.manager;
 import mx.uv.sgps.model.pojo.User;
 
 public final class UserSessionManager {
+    
     private static User currentUser;
 
     private UserSessionManager() {

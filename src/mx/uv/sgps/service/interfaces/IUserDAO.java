@@ -9,6 +9,7 @@ import mx.uv.sgps.model.pojo.UserStatus;
  *
  * @author m1ch3
  */
+
 public interface IUserDAO {
     
     int create(User user) throws DataAccessException;

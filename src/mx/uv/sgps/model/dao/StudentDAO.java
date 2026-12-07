@@ -5,12 +5,12 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
-import mx.uv.sgps.model.dataaccess.DataBaseConnection;
+import mx.uv.sgps.model.dataaccess.DatabaseTransaction;
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.Student;
 import mx.uv.sgps.service.interfaces.IStudentDAO;
@@ -21,11 +21,6 @@ import mx.uv.sgps.service.interfaces.IStudentDAO;
  */
 
 public class StudentDAO implements IStudentDAO {
-
-    private static final Logger LOGGER = Logger.getLogger(StudentDAO.class.getName());
-
-    private static final int SUCCESS = 1;
-    private static final int FAILURE = -1;
 
     private static final String INSERT_STUDENT_QUERY =
             "INSERT INTO ESTUDIANTE "
@@ -63,26 +58,14 @@ public class StudentDAO implements IStudentDAO {
             "UPDATE ESTUDIANTE SET institucion_educativa = ? "
             + "WHERE usuario_id = ?";
 
-    @Override
-    public int create(Student student) throws DataAccessException {
+    private final Connection connection;
 
-        try (Connection connection = DataBaseConnection.getConnection()) {
-
-            return create(student, connection);
-
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error de conexión al registrar el estudiante.",
-                    exception);
-
-            throw new DataAccessException(
-                    "Error al registrar el estudiante.", exception);
-        }
+    public StudentDAO(DatabaseTransaction transaction) {
+        connection = Objects.requireNonNull(transaction).getConnection();
     }
 
-    public int create(Student student, Connection connection) throws DataAccessException {
-
-        int result = FAILURE;
+    @Override
+    public int create(Student student) throws DataAccessException {
 
         try (PreparedStatement statement =
                 connection.prepareStatement(INSERT_STUDENT_QUERY)) {
@@ -91,47 +74,31 @@ public class StudentDAO implements IStudentDAO {
             statement.setString(2, student.getEnrollmentNumber());
             statement.setString(3, student.getEducationalInstitution());
 
-            int affectedRows = statement.executeUpdate();
-
-            if (affectedRows > 0) {
-                result = SUCCESS;
-            }
+            return statement.executeUpdate();
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al registrar el estudiante.", exception);
-
             throw new DataAccessException(
                     "Error al registrar el estudiante.", exception);
         }
-
-        return result;
     }
 
     @Override
-    public int existsByEnrollmentNumber(String enrollmentNumber) throws DataAccessException {
+    public boolean existsByEnrollmentNumber(String enrollmentNumber)
+            throws DataAccessException {
 
-        int result = FAILURE;
-
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                         EXISTS_STUDENT_BY_ENROLLMENT_NUMBER_QUERY)) {
 
             statement.setString(1, enrollmentNumber);
 
             try (ResultSet resultSet = statement.executeQuery()) {
-                result = resultSet.next() ? SUCCESS : FAILURE;
+                return resultSet.next();
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al verificar la matrícula.", exception);
-
             throw new DataAccessException(
                     "Error al verificar la matrícula.", exception);
         }
-
-        return result;
     }
 
     @Override
@@ -139,8 +106,7 @@ public class StudentDAO implements IStudentDAO {
 
         List<Student> studentList = new ArrayList<>();
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement =
+        try (PreparedStatement statement =
                         connection.prepareStatement(SELECT_ALL_STUDENTS_QUERY);
                 ResultSet resultSet = statement.executeQuery()) {
 
@@ -149,13 +115,13 @@ public class StudentDAO implements IStudentDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar los estudiantes.", exception);
-
             throw new DataAccessException(
                     "Error al consultar los estudiantes.", exception);
         }
 
+        if (studentList.isEmpty()) {
+            return Collections.emptyList();
+        }
         return studentList;
     }
 
@@ -165,8 +131,7 @@ public class StudentDAO implements IStudentDAO {
         List<Student> studentList = new ArrayList<>();
         String searchPattern = "%" + searchTerm + "%";
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement =
+        try (PreparedStatement statement =
                         connection.prepareStatement(SEARCH_STUDENTS_QUERY)) {
 
             statement.setString(1, searchPattern);
@@ -180,13 +145,13 @@ public class StudentDAO implements IStudentDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al buscar estudiantes.", exception);
-
             throw new DataAccessException(
                     "Error al buscar estudiantes.", exception);
         }
 
+        if (studentList.isEmpty()) {
+            return Collections.emptyList();
+        }
         return studentList;
     }
 
@@ -195,8 +160,7 @@ public class StudentDAO implements IStudentDAO {
 
         Optional<Student> optionalStudent = Optional.empty();
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement =
+        try (PreparedStatement statement =
                         connection.prepareStatement(SELECT_STUDENT_BY_ID_QUERY)) {
 
             statement.setInt(1, userId);
@@ -206,10 +170,6 @@ public class StudentDAO implements IStudentDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar el estudiante seleccionado.",
-                    exception);
-
             throw new DataAccessException(
                     "Error al consultar el estudiante seleccionado.",
                     exception);
@@ -221,45 +181,18 @@ public class StudentDAO implements IStudentDAO {
     @Override
     public int update(Student student) throws DataAccessException {
 
-        try (Connection connection = DataBaseConnection.getConnection()) {
-
-            return update(student, connection);
-
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error de conexión al actualizar el estudiante.",
-                    exception);
-
-            throw new DataAccessException(
-                    "Error al actualizar el estudiante.", exception);
-        }
-    }
-
-    public int update(Student student, Connection connection) throws DataAccessException {
-
-        int result = FAILURE;
-
         try (PreparedStatement statement =
                 connection.prepareStatement(UPDATE_STUDENT_QUERY)) {
 
             statement.setString(1, student.getEducationalInstitution());
             statement.setInt(2, student.getUserId());
 
-            int affectedRows = statement.executeUpdate();
-
-            if (affectedRows > 0) {
-                result = SUCCESS;
-            }
+            return statement.executeUpdate();
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al actualizar el estudiante.", exception);
-
             throw new DataAccessException(
                     "Error al actualizar el estudiante.", exception);
         }
-
-        return result;
     }
 
     private Optional<Student> buildOptionalStudent(ResultSet resultSet) throws SQLException {

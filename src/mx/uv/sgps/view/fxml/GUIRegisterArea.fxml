@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="form" spacing="18" styleClass="dashboard" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../student-management.css"
+      fx:controller="mx.uv.sgps.controller.RegisterAreaController">
+    <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+    <Label text="GESTIÓN ACADÉMICA / ÁREAS" styleClass="eyebrow"/>
+    <Label text="Registrar área" styleClass="page-title"/>
+    <Label text="Completa los datos requeridos para crear una nueva área." styleClass="muted" wrapText="true"/>
+    <VBox spacing="22" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="24" right="26" bottom="24" left="26"/></padding>
+        <VBox spacing="5">
+            <Label text="Información general" styleClass="section-title"/>
+            <Label text="Los campos marcados con * son obligatorios." styleClass="muted"/>
+        </VBox>
+        <Separator/>
+        <HBox spacing="22">
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Clave *" styleClass="field-label"/>
+                <TextField fx:id="txtCode" promptText="Clave del área"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Nombre *" styleClass="field-label"/>
+                <TextField fx:id="txtName" promptText="Nombre del área"/>
+            </VBox>
+        </HBox>
+        <VBox spacing="6" VBox.vgrow="ALWAYS">
+            <Label text="Descripción *" styleClass="field-label"/>
+            <TextArea fx:id="txtDescription" promptText="Descripción del área" wrapText="true" prefRowCount="5" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <Separator/>
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button text="Cancelar" onAction="#handleCancel" styleClass="outline-button"/>
+            <Button text="Registrar" onAction="#handleRegister" styleClass="primary-button"/>
+        </HBox>
+    </VBox>
+</VBox>

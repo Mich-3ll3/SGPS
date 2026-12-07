@@ -10,10 +10,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.Collections;
+import java.util.Objects;
 
-import mx.uv.sgps.model.dataaccess.DataBaseConnection;
+import mx.uv.sgps.model.dataaccess.DatabaseTransaction;
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.Course;
 import mx.uv.sgps.model.pojo.RecordStatus;
@@ -21,8 +21,6 @@ import mx.uv.sgps.service.interfaces.ICourseDAO;
 
 public class CourseDAO implements ICourseDAO {
 
-    private static final Logger LOGGER =
-            Logger.getLogger(CourseDAO.class.getName());
     private static final int SUCCESS = 1;
     private static final int FAILURE = -1;
 
@@ -59,18 +57,17 @@ public class CourseDAO implements ICourseDAO {
             + "AND u.estado = 'ACTIVO' AND a.estado = 'ACTIVO' "
             + "AND ee.estado = 'ACTIVA' FOR UPDATE";
 
-    @Override
-    public int create(Course course) throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return create(course, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al gestionar la conexión. SQLState: {0}",
-                    exception.getSQLState());
-            throw new DataAccessException("Error al registrar curso.", exception);
-        }
+    private static final String LOCK_SUBJECT_QUERY =
+            "SELECT id FROM EXPERIENCIA_EDUCATIVA WHERE id = ? AND estado = 'ACTIVA' FOR UPDATE";
+
+    private final Connection connection;
+
+    public CourseDAO(DatabaseTransaction transaction) {
+        connection = Objects.requireNonNull(transaction).getConnection();
     }
 
-    public int create(Course course, Connection connection)
+    @Override
+    public int create(Course course)
             throws DataAccessException {
         try (PreparedStatement statement =
                 connection.prepareStatement(INSERT_QUERY,
@@ -85,29 +82,17 @@ public class CourseDAO implements ICourseDAO {
             statement.setDate(8, Date.valueOf(course.getEndDate()));
             statement.setInt(9, course.getCapacity());
             int affectedRows = statement.executeUpdate();
-            if (affectedRows > 0) {
+            if (affectedRows == 1) {
                 return getGeneratedId(statement);
             }
-            return FAILURE;
+            throw new DataAccessException("No se obtuvo el identificador del registro.", null);
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al registrar curso. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al registrar curso.", exception);
         }
     }
 
     @Override
-    public Optional<Course> findById(int id) throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return findById(id, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al gestionar la conexión. SQLState: {0}",
-                    exception.getSQLState());
-            throw new DataAccessException("Error al consultar curso.", exception);
-        }
-    }
-
-    public Optional<Course> findById(int id, Connection connection)
+    public Optional<Course> findById(int id)
             throws DataAccessException {
         try (PreparedStatement statement =
                 connection.prepareStatement(SELECT_BY_ID_QUERY)) {
@@ -116,8 +101,6 @@ public class CourseDAO implements ICourseDAO {
                 return readOptional(resultSet);
             }
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al consultar curso. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al consultar curso.", exception);
         }
     }
@@ -125,42 +108,27 @@ public class CourseDAO implements ICourseDAO {
     @Override
     public List<Course> findAll()
             throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement =
+        try (PreparedStatement statement =
                 connection.prepareStatement(SELECT_ALL_QUERY)) {
             try (ResultSet resultSet = statement.executeQuery()) {
                 return readAll(resultSet);
             }
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al consultar registros. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al consultar registros.", exception);
         }
     }
 
     @Override
-    public int existsByNrcAndPeriod(String nrc, int periodId) throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return existsByNrcAndPeriod(nrc, periodId, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al gestionar la conexión. SQLState: {0}",
-                    exception.getSQLState());
-            throw new DataAccessException("Error al verificar clave del curso.", exception);
-        }
-    }
-
-    public int existsByNrcAndPeriod(String nrc, int periodId, Connection connection)
+    public int existsByNrcAndPeriod(String nrc, int periodId)
             throws DataAccessException {
         try (PreparedStatement statement =
-                connection.prepareStatement(EXISTS_NRC_PERIOD_QUERY)) {
+                connection.prepareStatement(EXISTS_NRC_PERIOD_QUERY + " FOR UPDATE")) {
             statement.setString(1, nrc);
             statement.setInt(2, periodId);
             try (ResultSet resultSet = statement.executeQuery()) {
                 return readExists(resultSet);
             }
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al verificar clave del curso. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al verificar clave del curso.", exception);
         }
     }
@@ -168,9 +136,8 @@ public class CourseDAO implements ICourseDAO {
     @Override
     public List<Course> findByTutorAndDates(int tutorId, LocalDate startDate, LocalDate endDate)
             throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement =
-                connection.prepareStatement(SELECT_TUTOR_DATES_QUERY)) {
+        try (PreparedStatement statement =
+                connection.prepareStatement(SELECT_TUTOR_DATES_QUERY + " FOR UPDATE")) {
             statement.setInt(1, tutorId);
             statement.setDate(2, Date.valueOf(startDate));
             statement.setDate(3, Date.valueOf(endDate));
@@ -178,13 +145,12 @@ public class CourseDAO implements ICourseDAO {
                 return readAll(resultSet);
             }
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al consultar cursos del tutor. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al consultar cursos del tutor.", exception);
         }
     }
 
-    public int lockActiveDependencies(Course course, Connection connection)
+    @Override
+    public int lockActiveDependencies(Course course)
             throws DataAccessException {
         try (PreparedStatement statement =
                 connection.prepareStatement(LOCK_ACTIVE_DEPENDENCIES_QUERY)) {
@@ -195,26 +161,7 @@ public class CourseDAO implements ICourseDAO {
                 return readExists(resultSet);
             }
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al verificar datos activos. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al verificar datos activos.", exception);
-        }
-    }
-
-    public List<Course> findByTutorAndDates(Course course, Connection connection)
-            throws DataAccessException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                SELECT_TUTOR_DATES_QUERY + " FOR UPDATE")) {
-            statement.setInt(1, course.getTutorId());
-            statement.setDate(2, Date.valueOf(course.getStartDate()));
-            statement.setDate(3, Date.valueOf(course.getEndDate()));
-            try (ResultSet resultSet = statement.executeQuery()) {
-                return readAll(resultSet);
-            }
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al consultar cursos. SQLState: {0}",
-                    exception.getSQLState());
-            throw new DataAccessException("Error al consultar cursos del tutor.", exception);
         }
     }
 
@@ -247,6 +194,9 @@ public class CourseDAO implements ICourseDAO {
         while (resultSet.next()) {
             values.add(buildCourse(resultSet));
         }
+        if (values.isEmpty()) {
+            return Collections.emptyList();
+        }
         return values;
     }
 
@@ -264,5 +214,25 @@ public class CourseDAO implements ICourseDAO {
         value.setCapacity(resultSet.getInt("cupo"));
         value.setStatus(RecordStatus.valueOf(resultSet.getString("estado")));
         return value;
+    }
+
+    @Override
+    public boolean lockActiveSubject(int id) throws DataAccessException {
+        try (PreparedStatement statement = connection.prepareStatement(LOCK_SUBJECT_QUERY)) {
+            statement.setInt(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException("Error al verificar la materia.", exception);
+        }
+    }
+
+    public static boolean isDuplicateKey(DataAccessException exception) {
+        Throwable cause = exception.getCause();
+        if (cause instanceof SQLException) {
+            return ((SQLException) cause).getErrorCode() == 1062;
+        }
+        return false;
     }
 }

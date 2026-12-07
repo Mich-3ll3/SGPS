@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="form" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="mx.uv.sgps.controller.RegisterAdministrativeStaffController">
+    <Label text="MÓDULO DE USUARIOS / PERSONAL ADMINISTRATIVO" styleClass="eyebrow"/>
+    <Label text="Registrar personal administrativo" styleClass="page-title"/>
+    <Label text="Completa los datos requeridos para crear un nuevo registro." styleClass="muted" wrapText="true"/>
+    <VBox styleClass="card" spacing="22">
+        <padding><Insets top="24" right="26" bottom="24" left="26"/></padding>
+        <VBox spacing="5">
+            <Label text="Información general" styleClass="section-title"/>
+            <Label text="Los campos marcados con * son obligatorios." styleClass="muted"/>
+        </VBox>
+        <Separator/>
+        <VBox fx:id="fields" spacing="22">
+                <HBox spacing="22">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                        <Label text="Número de personal *" styleClass="field-label"/>
+                        <TextField fx:id="txtPersonnelNumber" promptText="Número de personal" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                        <Label text="Nombre *" styleClass="field-label"/>
+                        <TextField fx:id="txtFirstName" promptText="Nombre(s)" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+                <HBox spacing="22">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                        <Label text="Apellido paterno *" styleClass="field-label"/>
+                        <TextField fx:id="txtPaternalSurname" promptText="Apellido paterno" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                        <Label text="Apellido materno" styleClass="field-label"/>
+                        <TextField fx:id="txtMaternalSurname" promptText="Apellido materno (opcional)" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+                <HBox spacing="22">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                        <Label text="Correo institucional *" styleClass="field-label"/>
+                        <TextField fx:id="txtEmail" promptText="nombre@institucion.mx" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+        </VBox>
+        <Label fx:id="lblMailWarning" wrapText="true" styleClass="warning-label" visible="false" managed="false"/>
+            <Button fx:id="btnRetry" text="Reintentar" onAction="#handleRetry" styleClass="primary-button" visible="false" managed="false"/>
+        <Separator/>
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Button text="Cancelar" onAction="#handleCancel" styleClass="outline-button"/>
+            <Button fx:id="btnRegister" text="Registrar" onAction="#handleRegister" styleClass="primary-button"/>
+        </HBox>
+    </VBox>
+</VBox>

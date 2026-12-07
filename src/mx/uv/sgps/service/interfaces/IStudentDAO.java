@@ -15,7 +15,7 @@ public interface IStudentDAO {
     
     int create(Student student) throws DataAccessException;
 
-    int existsByEnrollmentNumber(String enrollmentNumber) throws DataAccessException;
+    boolean existsByEnrollmentNumber(String enrollmentNumber) throws DataAccessException;
 
     List<Student> findAll() throws DataAccessException;
 
