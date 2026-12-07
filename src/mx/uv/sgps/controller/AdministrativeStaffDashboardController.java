@@ -53,6 +53,7 @@ public class AdministrativeStaffDashboardController {
     @FXML private VBox listView;
     @FXML private Label lblStaffMember;
     @FXML private Label lblCount;
+    @FXML private Button btnManageCourses;
     @FXML private TextField txtSearch;
     @FXML private ComboBox<String> cmbStatus;
     @FXML private TableView<Student> tblStudents;
@@ -174,6 +175,23 @@ public class AdministrativeStaffDashboardController {
     }
 
     @FXML
+    private void handleShowManageCourses() {
+        if (!authorized || isBusy()) {
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                    VIEW_PATH + "ManageCourseDashboard.fxml"));
+            Parent view = loader.load();
+            contentHost.getChildren().setAll(view);
+            setNavigation(btnManageCourses);
+        } catch (IOException exception) {
+            LOGGER.log(Level.SEVERE, "No se pudo abrir la gestión de cursos.", exception);
+            AuthenticationAlerts.showError("No se pudo abrir la gestión de cursos.");
+        }
+    }
+
+    @FXML
     private void handleLogout() {
         if (!isBusy()) {
             AuthenticationNavigation.showLogin();
@@ -200,6 +218,7 @@ public class AdministrativeStaffDashboardController {
         setNavigationStyle(btnTutors, selected);
         setNavigationStyle(btnAreas, selected);
         setNavigationStyle(btnCourses, selected);
+        setNavigationStyle(btnManageCourses, selected);
     }
 
     private void setNavigationStyle(Button button, Button selected) {

@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.Enrollment;
+import mx.uv.sgps.model.pojo.EnrollmentDetails;
 import mx.uv.sgps.model.pojo.EnrollmentStatus;
 
 /**
@@ -17,6 +18,8 @@ public interface IEnrollmentDAO {
 
     Optional<Enrollment> findById(int id) throws DataAccessException;
 
+    Optional<EnrollmentDetails> findDetailsById(int id) throws DataAccessException;
+
     List<Enrollment> findByCourse(int courseId) throws DataAccessException;
 
     List<Enrollment> findByAreaAssignment(int areaAssignmentId) throws DataAccessException;
@@ -25,13 +28,25 @@ public interface IEnrollmentDAO {
 
     List<Enrollment> findActiveByStudent(int studentId) throws DataAccessException;
 
+    List<EnrollmentDetails> findDetailsByCourse(int courseId) throws DataAccessException;
+
+    List<EnrollmentDetails> findActiveDetailsByCourse(int courseId)
+            throws DataAccessException;
+
     int countActiveByCourse(int courseId) throws DataAccessException;
+
+    int countByStudentAndCourse(int studentId, int courseId) throws DataAccessException;
+
+    int countByStudentAndPeriod(int studentId, int periodId) throws DataAccessException;
 
     int countAttempts(int studentId, int educationalExperienceId) throws DataAccessException;
 
+    int countApprovedAttempts(int studentId, int educationalExperienceId)
+            throws DataAccessException;
+
     int updateStatus(int id, EnrollmentStatus status) throws DataAccessException;
 
-    int updateCourse(int id, int courseId) throws DataAccessException;
+    int updateGrade(Enrollment enrollment) throws DataAccessException;
 
     int cancelActiveByAreaAssignment(int areaAssignmentId, EnrollmentStatus status)
             throws DataAccessException;

@@ -60,6 +60,23 @@ public class CourseDAO implements ICourseDAO {
     private static final String LOCK_SUBJECT_QUERY =
             "SELECT id FROM EXPERIENCIA_EDUCATIVA WHERE id = ? AND estado = 'ACTIVA' FOR UPDATE";
 
+    private static final String UPDATE_QUERY =
+            "UPDATE CURSO SET cupo = ?, fecha_inicio = ?, fecha_fin = ?, "
+            + "area_id = ?, tutor_id = ? WHERE id = ?";
+
+    private static final String UPDATE_STATUS_QUERY =
+            "UPDATE CURSO SET estado = ? WHERE id = ?";
+
+    private static final String LOCK_BY_ID_QUERY = SELECT_BY_ID_QUERY + " FOR UPDATE";
+
+    private static final String SELECT_ENROLLED_BY_STUDENT_QUERY =
+            "SELECT c.id, c.nrc, c.seccion, c.experiencia_educativa_id, "
+            + "c.periodo_id, c.area_id, c.tutor_id, c.fecha_inicio, c.fecha_fin, "
+            + "c.cupo, c.estado FROM CURSO c INNER JOIN INSCRIPCION i ON "
+            + "i.curso_id = c.id INNER JOIN ASIGNACION_AREA aa ON aa.id = "
+            + "i.asignacion_area_id WHERE aa.estudiante_id = ? AND i.estado = "
+            + "'EN_CURSO' AND c.estado = 'ACTIVO' ORDER BY c.id";
+
     private final Connection connection;
 
     public CourseDAO(DatabaseTransaction transaction) {
@@ -225,6 +242,66 @@ public class CourseDAO implements ICourseDAO {
             }
         } catch (SQLException exception) {
             throw new DataAccessException("Error al verificar la materia.", exception);
+        }
+    }
+
+    @Override
+    public int update(Course course) throws DataAccessException {
+        try (PreparedStatement statement = connection.prepareStatement(UPDATE_QUERY)) {
+            statement.setInt(1, course.getCapacity());
+            statement.setDate(2, Date.valueOf(course.getStartDate()));
+            statement.setDate(3, Date.valueOf(course.getEndDate()));
+            statement.setInt(4, course.getAreaId());
+            statement.setInt(5, course.getTutorId());
+            statement.setInt(6, course.getId());
+            if (statement.executeUpdate() > 0) {
+                return SUCCESS;
+            }
+            return FAILURE;
+        } catch (SQLException exception) {
+            throw new DataAccessException("Error al actualizar el curso.", exception);
+        }
+    }
+
+    @Override
+    public int updateStatus(int id, RecordStatus status) throws DataAccessException {
+        try (PreparedStatement statement =
+                connection.prepareStatement(UPDATE_STATUS_QUERY)) {
+            statement.setString(1, status.name());
+            statement.setInt(2, id);
+            if (statement.executeUpdate() > 0) {
+                return SUCCESS;
+            }
+            return FAILURE;
+        } catch (SQLException exception) {
+            throw new DataAccessException(
+                    "Error al actualizar el estado del curso.", exception);
+        }
+    }
+
+    @Override
+    public Optional<Course> lockById(int id) throws DataAccessException {
+        try (PreparedStatement statement = connection.prepareStatement(LOCK_BY_ID_QUERY)) {
+            statement.setInt(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return readOptional(resultSet);
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException("Error al consultar curso.", exception);
+        }
+    }
+
+    @Override
+    public List<Course> findEnrolledByStudent(int studentId) throws DataAccessException {
+        try (PreparedStatement statement =
+                connection.prepareStatement(SELECT_ENROLLED_BY_STUDENT_QUERY)) {
+            statement.setInt(1, studentId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return readAll(resultSet);
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException(
+                    "Error al consultar los cursos del estudiante.", exception);
         }
     }
 

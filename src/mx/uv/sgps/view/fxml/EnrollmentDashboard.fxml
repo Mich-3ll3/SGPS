@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="enrollmentList" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../student-management.css"
+      fx:controller="mx.uv.sgps.controller.EnrollmentDashboardController" styleClass="dashboard">
+    <Label text="GESTIÓN ACADÉMICA / INSCRIPCIÓN" styleClass="eyebrow"/>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Inscripción a cursos" styleClass="page-title"/>
+            <Label fx:id="lblArea" text="Cursos disponibles de tu área." styleClass="muted" wrapText="true"/>
+        </VBox>
+        <Button text="Inscribirme" onAction="#handleEnroll" styleClass="primary-button"/>
+    </HBox>
+    <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Cursos disponibles" styleClass="section-title"/>
+                <Label text="Puedes inscribirte hasta en tres cursos por periodo escolar." styleClass="muted"/>
+            </VBox>
+            <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+        </HBox>
+        <TableView fx:id="tblCourses" VBox.vgrow="ALWAYS" prefHeight="420">
+            <columns>
+                <TableColumn fx:id="colSelect" text="" prefWidth="50" sortable="false"/>
+                <TableColumn fx:id="colNrc" text="NRC" prefWidth="80"/>
+                <TableColumn fx:id="colSubject" text="EXPERIENCIA EDUCATIVA" prefWidth="210"/>
+                <TableColumn fx:id="colTutor" text="TUTOR" prefWidth="170"/>
+                <TableColumn fx:id="colPeriod" text="PERIODO" prefWidth="80"/>
+                <TableColumn fx:id="colSchedule" text="HORARIO" prefWidth="250"/>
+                <TableColumn fx:id="colCapacity" text="CUPO" prefWidth="80"/>
+                <TableColumn fx:id="colState" text="ESTADO" prefWidth="100"/>
+            </columns>
+            <placeholder><Label text="No hay cursos disponibles." styleClass="muted"/></placeholder>
+        </TableView>
+    </VBox>
+</VBox>

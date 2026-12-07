@@ -15,6 +15,7 @@ public class Enrollment {
     private int areaId;
     private LocalDateTime enrollmentDate;
     private EnrollmentStatus status;
+    private EnrollmentType type = EnrollmentType.PRIMERA_VEZ;
     private BigDecimal grade;
     private String gradeComment;
     private Integer gradedBy;
@@ -109,4 +110,11 @@ public class Enrollment {
         this.gradeDate = gradeDate;
     }
 
+    public EnrollmentType getType() {
+        return type;
+    }
+
+    public void setType(EnrollmentType type) {
+        this.type = type;
+    }
 }

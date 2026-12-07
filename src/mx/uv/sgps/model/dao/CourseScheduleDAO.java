@@ -38,6 +38,13 @@ public class CourseScheduleDAO implements ICourseScheduleDAO {
             + "HORARIO_CURSO WHERE curso_id = ? AND estado = 'ACTIVO' ORDER BY "
             + "dia_semana, hora_inicio";
 
+    private static final String SELECT_ALL_BY_COURSE_QUERY =
+            "SELECT id, curso_id, dia_semana, hora_inicio, hora_fin, estado FROM "
+            + "HORARIO_CURSO WHERE curso_id = ? ORDER BY dia_semana, hora_inicio";
+
+    private static final String UPDATE_STATUS_QUERY =
+            "UPDATE HORARIO_CURSO SET estado = ? WHERE id = ?";
+
     private final Connection connection;
 
     public CourseScheduleDAO(DatabaseTransaction transaction) {
@@ -97,6 +104,33 @@ public class CourseScheduleDAO implements ICourseScheduleDAO {
             }
         } catch (SQLException exception) {
             throw new DataAccessException("Error al consultar horarios.", exception);
+        }
+    }
+
+    @Override
+    public List<CourseSchedule> findAllByCourseId(int courseId)
+            throws DataAccessException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                SELECT_ALL_BY_COURSE_QUERY + " FOR UPDATE")) {
+            statement.setInt(1, courseId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return readAll(resultSet);
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException("Error al consultar horarios.", exception);
+        }
+    }
+
+    @Override
+    public int updateStatus(int id, RecordStatus status) throws DataAccessException {
+        try (PreparedStatement statement =
+                connection.prepareStatement(UPDATE_STATUS_QUERY)) {
+            statement.setString(1, status.name());
+            statement.setInt(2, id);
+            return statement.executeUpdate();
+        } catch (SQLException exception) {
+            throw new DataAccessException(
+                    "Error al actualizar el horario del curso.", exception);
         }
     }
 

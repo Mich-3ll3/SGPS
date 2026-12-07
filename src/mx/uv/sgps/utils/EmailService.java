@@ -37,6 +37,29 @@ public class EmailService {
         sendMessage(recipient, token, purpose);
     }
 
+    public void sendNotice(String recipient, String subject, String content)
+            throws MessagingException {
+        Objects.requireNonNull(recipient);
+        Objects.requireNonNull(subject);
+        Objects.requireNonNull(content);
+
+        validateConfiguration();
+
+        Session session = Session.getInstance(buildProperties());
+        MimeMessage message = new MimeMessage(session);
+
+        message.setFrom(new InternetAddress(System.getenv("SGPS_SMTP_USER")));
+        message.setRecipient(Message.RecipientType.TO, new InternetAddress(recipient, true));
+        message.setSubject("SGPS - " + subject, "UTF-8");
+        message.setText(content, "UTF-8");
+
+        try (Transport transport = session.getTransport("smtp")) {
+            transport.connect(System.getenv("SGPS_SMTP_HOST"), System.getenv("SGPS_SMTP_USER"),
+                    System.getenv("SGPS_SMTP_PASSWORD"));
+            transport.sendMessage(message, message.getAllRecipients());
+        }
+    }
+
     private void validateConfiguration() throws MessagingException {
         String[] variables = {"SGPS_SMTP_HOST", "SGPS_SMTP_USER", "SGPS_SMTP_PASSWORD"};
         

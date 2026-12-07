@@ -38,6 +38,7 @@ public class AreaDAO implements IAreaDAO {
     private static final String SELECT_ACTIVE = SELECT + "WHERE estado = 'ACTIVO' " + ORDER;
     private static final String SEARCH = SELECT + "WHERE nombre LIKE ? OR clave LIKE ? " + ORDER;
     private static final String SELECT_ID = SELECT + "WHERE id = ?";
+    private static final String LOCK_ID = SELECT_ID + " FOR UPDATE";
     private final Connection connection;
 
     public AreaDAO(DatabaseTransaction transaction) {
@@ -124,6 +125,21 @@ public class AreaDAO implements IAreaDAO {
     @Override
     public Optional<Area> findById(int id) throws DataAccessException {
         try (PreparedStatement statement = connection.prepareStatement(SELECT_ID)) {
+            statement.setInt(1, id);
+            try (ResultSet result = statement.executeQuery()) {
+                if (result.next()) {
+                    return Optional.of(buildArea(result));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException("Error al consultar el área.", exception);
+        }
+    }
+
+    @Override
+    public Optional<Area> lockById(int id) throws DataAccessException {
+        try (PreparedStatement statement = connection.prepareStatement(LOCK_ID)) {
             statement.setInt(1, id);
             try (ResultSet result = statement.executeQuery()) {
                 if (result.next()) {

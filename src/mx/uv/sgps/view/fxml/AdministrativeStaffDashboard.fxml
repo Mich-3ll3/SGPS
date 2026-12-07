@@ -17,6 +17,7 @@
             <Button fx:id="btnTutors" text="Tutores" onAction="#handleShowTutors" maxWidth="Infinity" styleClass="nav-button"/>
             <Button fx:id="btnAreas" text="Áreas" onAction="#handleShowAreas" maxWidth="Infinity" styleClass="nav-button"/>
             <Button fx:id="btnCourses" text="Cursos" onAction="#handleShowCourses" maxWidth="Infinity" styleClass="nav-button"/>
+            <Button fx:id="btnManageCourses" text="Gestionar cursos" onAction="#handleShowManageCourses" maxWidth="Infinity" styleClass="nav-button"/>
             <Region VBox.vgrow="ALWAYS"/>
             <Label text="Prácticas profesionales y servicio social" wrapText="true" styleClass="brand-subtitle"/>
             <Button text="Cerrar sesión" onAction="#handleLogout" maxWidth="Infinity" styleClass="nav-button"/>

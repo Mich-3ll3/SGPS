@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.Course;
+import mx.uv.sgps.model.pojo.RecordStatus;
 
 public interface ICourseDAO {
 
@@ -22,4 +23,12 @@ public interface ICourseDAO {
     int lockActiveDependencies(Course course) throws DataAccessException;
 
     boolean lockActiveSubject(int id) throws DataAccessException;
+
+    int update(Course course) throws DataAccessException;
+
+    int updateStatus(int id, RecordStatus status) throws DataAccessException;
+
+    Optional<Course> lockById(int id) throws DataAccessException;
+
+    List<Course> findEnrolledByStudent(int studentId) throws DataAccessException;
 }

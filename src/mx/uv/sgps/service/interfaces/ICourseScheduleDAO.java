@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.CourseSchedule;
+import mx.uv.sgps.model.pojo.RecordStatus;
 
 public interface ICourseScheduleDAO {
 
@@ -15,4 +16,8 @@ public interface ICourseScheduleDAO {
     List<CourseSchedule> findAll() throws DataAccessException;
 
     List<CourseSchedule> findByCourseId(int courseId) throws DataAccessException;
+
+    List<CourseSchedule> findAllByCourseId(int courseId) throws DataAccessException;
+
+    int updateStatus(int id, RecordStatus status) throws DataAccessException;
 }

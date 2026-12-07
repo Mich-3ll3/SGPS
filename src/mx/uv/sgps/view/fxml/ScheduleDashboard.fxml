@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="scheduleList" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../student-management.css"
+      fx:controller="mx.uv.sgps.controller.ScheduleDashboardController" styleClass="dashboard">
+    <Label text="GESTIÓN ACADÉMICA / HORARIOS" styleClass="eyebrow"/>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Horarios" styleClass="page-title"/>
+            <Label text="Consulta tus clases y guardias programadas." styleClass="muted" wrapText="true"/>
+        </VBox>
+        <Button fx:id="btnStudents" text="Ver inscritos" onAction="#handleShowStudents" styleClass="outline-button"/>
+        <Button text="Descargar PDF" onAction="#handleExport" styleClass="primary-button"/>
+    </HBox>
+    <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Programación" styleClass="section-title"/>
+                <Label text="Clases semanales y guardias con fecha." styleClass="muted"/>
+            </VBox>
+            <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+        </HBox>
+        <TableView fx:id="tblSchedule" VBox.vgrow="ALWAYS" prefHeight="420">
+            <columns>
+                <TableColumn fx:id="colType" text="TIPO" prefWidth="80"/>
+                <TableColumn fx:id="colDay" text="DÍA" prefWidth="95"/>
+                <TableColumn fx:id="colDate" text="FECHA" prefWidth="100"/>
+                <TableColumn fx:id="colTime" text="HORA" prefWidth="120"/>
+                <TableColumn fx:id="colCourse" text="NRC" prefWidth="80"/>
+                <TableColumn fx:id="colSubject" text="EXPERIENCIA EDUCATIVA" prefWidth="200"/>
+                <TableColumn fx:id="colArea" text="ÁREA" prefWidth="130"/>
+                <TableColumn fx:id="colPerson" text="TUTOR / ESTUDIANTE" prefWidth="190"/>
+            </columns>
+            <placeholder><Label text="No hay horarios para mostrar." styleClass="muted"/></placeholder>
+        </TableView>
+    </VBox>
+</VBox>

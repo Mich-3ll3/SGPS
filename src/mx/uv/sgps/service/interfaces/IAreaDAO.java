@@ -25,5 +25,7 @@ public interface IAreaDAO {
     List<Area> search(String searchTerm) throws DataAccessException;
 
     Optional<Area> findById(int id) throws DataAccessException;
+
+    Optional<Area> lockById(int id) throws DataAccessException;
     
 }

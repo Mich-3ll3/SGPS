@@ -1,5 +1,6 @@
 package mx.uv.sgps.service.interfaces;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,4 +24,6 @@ public interface IAttendanceDAO {
 
     int countByEnrollmentAndStatus(int enrollmentId, AttendanceStatus status)
             throws DataAccessException;
+
+    int countByCourseAndDate(int courseId, LocalDate date) throws DataAccessException;
 }
