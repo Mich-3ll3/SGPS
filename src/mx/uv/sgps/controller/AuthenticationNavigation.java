@@ -55,9 +55,9 @@ public final class AuthenticationNavigation {
         switch (user.getRole().name()) {
             case "ADMINISTRADOR": return "AdministratorDashboard.fxml";
             case "PERSONAL_ADMINISTRATIVO": return "AdministrativeStaffDashboard.fxml";
-            case "COORDINADOR": return "CoordinatorDashboard.fxml";
-            case "TUTOR": return "TutorDashboard.fxml";
-            case "ESTUDIANTE": return "StudentDashboard.fxml";
+            case "COORDINADOR": return "AcademicDashboard.fxml";
+            case "TUTOR": return "AcademicDashboard.fxml";
+            case "ESTUDIANTE": return "AcademicDashboard.fxml";
             default: return "SessionDashboard.fxml";
         }
     }

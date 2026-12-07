@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane prefWidth="1200.0" prefHeight="720.0" stylesheets="@../student-management.css"
+            xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="mx.uv.sgps.controller.AcademicDashboardController" styleClass="dashboard">
+    <left>
+        <VBox prefWidth="220" spacing="18" styleClass="sidebar">
+            <padding><Insets top="26" right="14" bottom="20" left="14"/></padding>
+            <VBox spacing="5">
+                <Label text="SGPS" styleClass="brand"/>
+                <Label text="UNIDAD MÉDICA DE ENSEÑANZA" wrapText="true" styleClass="brand-subtitle"/>
+            </VBox>
+            <Label text="GESTIÓN ACADÉMICA" styleClass="sidebar-caption"/>
+            <VBox fx:id="boxNavigation" spacing="8"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="Prácticas profesionales y servicio social" wrapText="true" styleClass="brand-subtitle"/>
+            <Button text="Cerrar sesión" onAction="#handleLogout" maxWidth="Infinity" styleClass="nav-button"/>
+        </VBox>
+    </left>
+    <center>
+        <BorderPane>
+            <top>
+                <HBox alignment="CENTER_RIGHT" spacing="12" styleClass="topbar">
+                    <padding><Insets top="14" right="26" bottom="14" left="26"/></padding>
+                    <VBox spacing="3" alignment="CENTER_RIGHT">
+                        <Label fx:id="lblName" styleClass="field-label"/>
+                        <Label fx:id="lblRole" styleClass="muted"/>
+                    </VBox>
+                </HBox>
+            </top>
+            <center>
+                <StackPane fx:id="contentHost" alignment="TOP_LEFT">
+                    <padding><Insets top="28" right="30" bottom="28" left="30"/></padding>
+                </StackPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>
