@@ -8,18 +8,16 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.Collections;
+import java.util.Objects;
 
-import mx.uv.sgps.model.dataaccess.DataBaseConnection;
+import mx.uv.sgps.model.dataaccess.DatabaseTransaction;
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.SchoolPeriod;
 import mx.uv.sgps.service.interfaces.ISchoolPeriodDAO;
 
 public class SchoolPeriodDAO implements ISchoolPeriodDAO {
 
-    private static final Logger LOGGER =
-            Logger.getLogger(SchoolPeriodDAO.class.getName());
     private static final int FAILURE = -1;
 
     private static final String INSERT_QUERY =
@@ -38,47 +36,31 @@ public class SchoolPeriodDAO implements ISchoolPeriodDAO {
     private static final String SELECT_ID_BY_CODE_QUERY =
             "SELECT id FROM PERIODO_ESCOLAR WHERE clave = ?";
 
-    @Override
-    public int create(SchoolPeriod schoolPeriod) throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return create(schoolPeriod, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al gestionar la conexión. SQLState: {0}",
-                    exception.getSQLState());
-            throw new DataAccessException("Error al registrar periodo escolar.", exception);
-        }
+    private final Connection connection;
+
+    public SchoolPeriodDAO(DatabaseTransaction transaction) {
+        connection = Objects.requireNonNull(transaction).getConnection();
     }
 
-    public int create(SchoolPeriod schoolPeriod, Connection connection)
+    @Override
+    public int create(SchoolPeriod schoolPeriod)
             throws DataAccessException {
         try (PreparedStatement statement =
                 connection.prepareStatement(INSERT_QUERY,
                         Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, schoolPeriod.getCode());
             int affectedRows = statement.executeUpdate();
-            if (affectedRows > 0) {
+            if (affectedRows == 1) {
                 return getGeneratedId(statement);
             }
-            return FAILURE;
+            throw new DataAccessException("No se obtuvo el identificador del registro.", null);
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al registrar periodo escolar. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al registrar periodo escolar.", exception);
         }
     }
 
     @Override
-    public Optional<SchoolPeriod> findById(int id) throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return findById(id, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al gestionar la conexión. SQLState: {0}",
-                    exception.getSQLState());
-            throw new DataAccessException("Error al consultar periodo escolar.", exception);
-        }
-    }
-
-    public Optional<SchoolPeriod> findById(int id, Connection connection)
+    public Optional<SchoolPeriod> findById(int id)
             throws DataAccessException {
         try (PreparedStatement statement =
                 connection.prepareStatement(SELECT_BY_ID_QUERY)) {
@@ -87,8 +69,6 @@ public class SchoolPeriodDAO implements ISchoolPeriodDAO {
                 return readOptional(resultSet);
             }
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al consultar periodo escolar. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al consultar periodo escolar.", exception);
         }
     }
@@ -96,67 +76,40 @@ public class SchoolPeriodDAO implements ISchoolPeriodDAO {
     @Override
     public List<SchoolPeriod> findAll()
             throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement =
+        try (PreparedStatement statement =
                 connection.prepareStatement(SELECT_ALL_QUERY)) {
             try (ResultSet resultSet = statement.executeQuery()) {
                 return readAll(resultSet);
             }
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al consultar registros. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al consultar registros.", exception);
         }
     }
 
     @Override
-    public int findIdByCode(String code) throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return findIdByCode(code, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al gestionar la conexión. SQLState: {0}",
-                    exception.getSQLState());
-            throw new DataAccessException("Error al consultar periodo.", exception);
-        }
-    }
-
-    public int findIdByCode(String code, Connection connection)
+    public int findIdByCode(String code)
             throws DataAccessException {
         try (PreparedStatement statement =
-                connection.prepareStatement(SELECT_ID_BY_CODE_QUERY)) {
+                connection.prepareStatement(SELECT_ID_BY_CODE_QUERY + " FOR UPDATE")) {
             statement.setString(1, code);
             try (ResultSet resultSet = statement.executeQuery()) {
                 return readId(resultSet);
             }
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al consultar periodo. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al consultar periodo.", exception);
         }
     }
 
     @Override
-    public int findOrCreate(String code) throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return findOrCreate(code, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error de conexión. SQLState: {0}",
-                    exception.getSQLState());
-            throw new DataAccessException("Error al obtener el periodo.", exception);
-        }
-    }
-
-    public int findOrCreate(String code, Connection connection)
+    public int findOrCreate(String code)
             throws DataAccessException {
         try (PreparedStatement statement = connection.prepareStatement(UPSERT_QUERY)) {
             statement.setString(1, code);
             statement.executeUpdate();
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE, "Error al obtener el periodo. SQLState: {0}",
-                    exception.getSQLState());
             throw new DataAccessException("Error al obtener el periodo.", exception);
         }
-        return findIdByCode(code, connection);
+        return findIdByCode(code);
     }
 
     private int getGeneratedId(PreparedStatement statement) throws SQLException {
@@ -187,6 +140,9 @@ public class SchoolPeriodDAO implements ISchoolPeriodDAO {
         List<SchoolPeriod> values = new ArrayList<>();
         while (resultSet.next()) {
             values.add(buildSchoolPeriod(resultSet));
+        }
+        if (values.isEmpty()) {
+            return Collections.emptyList();
         }
         return values;
     }

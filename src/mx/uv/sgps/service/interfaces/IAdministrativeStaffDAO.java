@@ -15,12 +15,11 @@ public interface IAdministrativeStaffDAO {
     
     int create(AdministrativeStaff administrativeStaff) throws DataAccessException;
 
-    int existsByPersonnelNumber(String personnelNumber) throws DataAccessException;
+    boolean existsByPersonnelNumber(String personnelNumber) throws DataAccessException;
 
     List<AdministrativeStaff> findAll() throws DataAccessException;
 
     List<AdministrativeStaff> search(String searchTerm) throws DataAccessException;
 
     Optional<AdministrativeStaff> findById(int userId) throws DataAccessException;
-    
 }

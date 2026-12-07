@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane prefWidth="1160.0" prefHeight="760.0" styleClass="dashboard"
+    stylesheets="@../student-management.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="mx.uv.sgps.controller.CoordinatorDashboardController">
+    <left>
+        <VBox prefWidth="222.0" spacing="14.0" styleClass="sidebar">
+            <padding><Insets top="24" right="16" bottom="20" left="16"/></padding>
+            <Label text="SGPS" styleClass="brand"/>
+            <Label text="UNIDAD MÉDICA DE ENSEÑANZA" wrapText="true" styleClass="brand-subtitle"/>
+            <Label text="GESTIÓN ACADÉMICA" styleClass="sidebar-caption"/>
+            <Button text="Validar constancias" maxWidth="Infinity" onAction="#handleShowCertificates" styleClass="nav-active"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button text="Cerrar sesión" maxWidth="Infinity" onAction="#handleLogout" styleClass="nav-button"/>
+        </VBox>
+    </left>
+    <top>
+        <HBox alignment="CENTER_RIGHT" styleClass="topbar">
+            <padding><Insets top="15" right="25" bottom="15" left="25"/></padding>
+            <Label fx:id="lblName" text="Coordinador" styleClass="field-label"/>
+        </HBox>
+    </top>
+    <center><fx:include fx:id="validation" source="GUIValidateConstancy.fxml"/></center>
+</BorderPane>

@@ -1,17 +1,18 @@
 package mx.uv.sgps.model.dao;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Objects;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
-import mx.uv.sgps.model.dataaccess.DataBaseConnection;
+import mx.uv.sgps.model.dataaccess.DatabaseTransaction;
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.Certificate;
 import mx.uv.sgps.model.pojo.CertificateStatus;
@@ -25,10 +26,27 @@ import mx.uv.sgps.service.interfaces.ICertificateDAO;
 
 public class CertificateDAO implements ICertificateDAO {
 
-    private static final Logger LOGGER = Logger.getLogger(CertificateDAO.class.getName());
+    private final Connection connection;
 
-    private static final int SUCCESS = 1;
-    private static final int FAILURE = -1;
+    public CertificateDAO(DatabaseTransaction transaction) {
+        connection = Objects.requireNonNull(transaction).getConnection();
+    }
+
+    private static final String SELECT_ENROLLMENT_STATUS_QUERY =
+            "SELECT estado FROM INSCRIPCION WHERE id = ? FOR UPDATE";
+
+    private static final String SELECT_ACCREDITED_HOURS_QUERY =
+            "SELECT COALESCE(ROUND(SUM(TIME_TO_SEC(TIMEDIFF(g.hora_fin, "
+            + "g.hora_inicio))) / 3600.0, 2), 0.00) AS accredited_hours "
+            + "FROM ASIGNACION_AREA aa INNER JOIN INSCRIPCION i "
+            + "ON i.asignacion_area_id = aa.id INNER JOIN GUARDIA g "
+            + "ON g.inscripcion_id = i.id INNER JOIN ASISTENCIA ast "
+            + "ON ast.guardia_id = g.id WHERE aa.estudiante_id = ? "
+            + "AND aa.fecha_fin IS NULL AND i.estado = 'APROBADO' "
+            + "AND ast.estado = 'ASISTIO' "
+            + "AND TIMESTAMP(g.fecha, g.hora_fin) <= CURRENT_TIMESTAMP "
+            + "AND EXISTS (SELECT 1 FROM CONSTANCIA c "
+            + "WHERE c.inscripcion_id = i.id AND c.estado = 'APROBADA')";
 
     private static final String SELECT_ACADEMIC_PROGRESS_QUERY =
         "SELECT g.inscripcion_id, "
@@ -150,8 +168,7 @@ public class CertificateDAO implements ICertificateDAO {
 
         List<Certificate> certificateList = new ArrayList<>();
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                         SELECT_PENDING_CERTIFICATES_QUERY);
                 ResultSet resultSet = statement.executeQuery()) {
 
@@ -160,15 +177,14 @@ public class CertificateDAO implements ICertificateDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar las constancias en revisión.",
-                    exception);
-
             throw new DataAccessException(
                     "Error al consultar las constancias en revisión.",
                     exception);
         }
 
+        if (certificateList.isEmpty()) {
+            return Collections.emptyList();
+        }
         return certificateList;
     }
 
@@ -178,8 +194,7 @@ public class CertificateDAO implements ICertificateDAO {
         List<Certificate> certificateList = new ArrayList<>();
         String searchPattern = "%" + searchTerm + "%";
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                         SEARCH_PENDING_CERTIFICATES_QUERY)) {
 
             statement.setString(1, searchPattern);
@@ -196,15 +211,14 @@ public class CertificateDAO implements ICertificateDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al buscar constancias en revisión.",
-                    exception);
-
             throw new DataAccessException(
                     "Error al buscar constancias en revisión.",
                     exception);
         }
 
+        if (certificateList.isEmpty()) {
+            return Collections.emptyList();
+        }
         return certificateList;
     }
 
@@ -213,8 +227,7 @@ public class CertificateDAO implements ICertificateDAO {
 
         Optional<Certificate> optionalCertificate = Optional.empty();
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                         SELECT_CERTIFICATE_BY_ID_QUERY)) {
 
             statement.setInt(1, id);
@@ -224,10 +237,6 @@ public class CertificateDAO implements ICertificateDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar la constancia seleccionada.",
-                    exception);
-
             throw new DataAccessException(
                     "Error al consultar la constancia seleccionada.",
                     exception);
@@ -243,8 +252,7 @@ public class CertificateDAO implements ICertificateDAO {
         List<CertificateReviewDetails> reviewDetailsList =
                 new ArrayList<>();
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                         SELECT_PENDING_REVIEW_DETAILS_QUERY);
                 ResultSet resultSet = statement.executeQuery()) {
 
@@ -253,15 +261,14 @@ public class CertificateDAO implements ICertificateDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar los detalles de las constancias.",
-                    exception);
-
             throw new DataAccessException(
                     "Error al consultar los detalles de las constancias.",
                     exception);
         }
 
+        if (reviewDetailsList.isEmpty()) {
+            return Collections.emptyList();
+        }
         return reviewDetailsList;
     }
     
@@ -272,8 +279,7 @@ public class CertificateDAO implements ICertificateDAO {
         Optional<CertificateReviewDetails> optionalReviewDetails =
                 Optional.empty();
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                         SELECT_REVIEW_DETAILS_BY_ID_QUERY)) {
 
             statement.setInt(1, id);
@@ -284,10 +290,6 @@ public class CertificateDAO implements ICertificateDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar la información académica.",
-                    exception);
-
             throw new DataAccessException(
                     "Error al consultar la información académica.",
                     exception);
@@ -305,8 +307,7 @@ public class CertificateDAO implements ICertificateDAO {
 
         String searchPattern = "%" + searchTerm + "%";
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(
+        try (PreparedStatement statement = connection.prepareStatement(
                         SEARCH_PENDING_REVIEW_DETAILS_QUERY)) {
 
             statement.setString(1, searchPattern);
@@ -323,67 +324,73 @@ public class CertificateDAO implements ICertificateDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al buscar los detalles de las constancias.",
-                    exception);
-
             throw new DataAccessException(
                     "Error al buscar los detalles de las constancias.",
                     exception);
         }
 
+        if (reviewDetailsList.isEmpty()) {
+            return Collections.emptyList();
+        }
         return reviewDetailsList;
     }
 
     @Override
     public int validate(Certificate certificate) throws DataAccessException {
-
-        try (Connection connection = DataBaseConnection.getConnection()) {
-
-            return validate(certificate, connection);
-
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error de conexión al validar la constancia.",
-                    exception);
-
-            throw new DataAccessException(
-                    "Error al validar la constancia.", exception);
-        }
-    }
-
-    public int validate(Certificate certificate, Connection connection) throws DataAccessException {
-
-        int result = FAILURE;
         String status = certificate.getStatus().name();
-
         try (PreparedStatement statement = connection.prepareStatement(
                 VALIDATE_CERTIFICATE_QUERY)) {
-
             statement.setString(1, status);
             statement.setString(2, certificate.getReviewComment());
             statement.setInt(3, certificate.getReviewerId());
             statement.setInt(4, certificate.getId());
             statement.setString(5, status);
             statement.setString(6, status);
-
-            int affectedRows = statement.executeUpdate();
-
-            if (affectedRows > 0) {
-                result = SUCCESS;
-            }
-
+            return statement.executeUpdate();
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al guardar el dictamen de la constancia.",
-                    exception);
-
-            throw new DataAccessException(
-                    "Error al guardar el dictamen de la constancia.",
-                    exception);
+            throw new DataAccessException("Error al guardar el dictamen.", exception);
         }
+    }
 
-        return result;
+    @Override
+    public Optional<Certificate> findByIdForUpdate(int id) throws DataAccessException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                SELECT_CERTIFICATE_BY_ID_QUERY + " FOR UPDATE")) {
+            statement.setInt(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return buildOptionalCertificate(resultSet);
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException("Error al bloquear la constancia.", exception);
+        }
+    }
+
+    @Override
+    public boolean isEnrollmentApproved(int enrollmentId) throws DataAccessException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                SELECT_ENROLLMENT_STATUS_QUERY)) {
+            statement.setInt(1, enrollmentId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() && "APROBADO".equals(resultSet.getString("estado"));
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException("Error al verificar la aprobación del curso.", exception);
+        }
+    }
+
+    @Override
+    public BigDecimal sumAccreditedHours(int studentId) throws DataAccessException {
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_ACCREDITED_HOURS_QUERY)) {
+            statement.setInt(1, studentId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getBigDecimal("accredited_hours");
+                }
+                throw new SQLException("No se obtuvo el total de horas.");
+            }
+        } catch (SQLException exception) {
+            throw new DataAccessException("Error al consultar las horas acreditadas.", exception);
+        }
     }
 
     private Optional<Certificate> buildOptionalCertificate(ResultSet resultSet) 

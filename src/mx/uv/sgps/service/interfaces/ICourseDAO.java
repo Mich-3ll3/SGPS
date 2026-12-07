@@ -18,4 +18,8 @@ public interface ICourseDAO {
     int existsByNrcAndPeriod(String nrc, int periodId) throws DataAccessException;
 
     List<Course> findByTutorAndDates(int tutorId, LocalDate startDate, LocalDate endDate) throws DataAccessException;
+    
+    int lockActiveDependencies(Course course) throws DataAccessException;
+
+    boolean lockActiveSubject(int id) throws DataAccessException;
 }

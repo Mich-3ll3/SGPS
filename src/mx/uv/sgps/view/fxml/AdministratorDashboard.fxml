@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane prefWidth="1200.0" prefHeight="720.0" stylesheets="@../administrative-staff.css"
+            xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="mx.uv.sgps.controller.AdministratorDashboardController" styleClass="dashboard">
+    <left>
+        <VBox prefWidth="220" spacing="18" styleClass="sidebar">
+            <padding><Insets top="26" right="14" bottom="20" left="14"/></padding>
+            <VBox spacing="5">
+                <Label text="SGPS" styleClass="brand"/>
+                <Label text="UNIDAD MÉDICA DE ENSEÑANZA" wrapText="true" styleClass="brand-subtitle"/>
+            </VBox>
+            <Label text="ADMINISTRACIÓN" styleClass="sidebar-caption"/>
+            <Button text="Personal administrativo" onAction="#handleShowList" maxWidth="Infinity" styleClass="nav-active"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="Prácticas profesionales y servicio social" wrapText="true" styleClass="brand-subtitle"/>
+            <Button text="Cerrar sesión" onAction="#handleLogout" maxWidth="Infinity" styleClass="nav-button"/>
+        </VBox>
+    </left>
+    <center>
+        <BorderPane>
+            <top>
+                <HBox alignment="CENTER_RIGHT" spacing="12" styleClass="topbar">
+                    <padding><Insets top="14" right="26" bottom="14" left="26"/></padding>
+                    <VBox spacing="3" alignment="CENTER_RIGHT">
+                        <Label fx:id="lblAdministrator" styleClass="field-label"/>
+                        <Label text="Administrador" styleClass="muted"/>
+                    </VBox>
+                </HBox>
+            </top>
+            <center>
+                <StackPane fx:id="contentHost" alignment="TOP_LEFT">
+                    <padding><Insets top="28" right="30" bottom="28" left="30"/></padding>
+                    <VBox fx:id="listView" spacing="18">
+                        <Label text="MÓDULO DE USUARIOS / PERSONAL ADMINISTRATIVO" styleClass="eyebrow"/>
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="Personal Administrativo" styleClass="page-title"/>
+                                <Label text="Registra, consulta y administra el estado del personal administrativo." styleClass="muted" wrapText="true"/>
+                            </VBox>
+                            <Button text="+ Registrar" onAction="#handleRegister" styleClass="primary-button"/>
+                        </HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+                            <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+                            <TextField fx:id="txtSearch" promptText="Buscar por número de personal, nombre o correo..." onAction="#handleSearch" HBox.hgrow="ALWAYS"/>
+                            <Button text="Buscar" onAction="#handleSearch" styleClass="primary-button"/>
+                        </HBox>
+                        <HBox spacing="16" alignment="CENTER_LEFT" styleClass="card">
+                            <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+                            <Label text="FILTRAR POR" styleClass="eyebrow"/>
+                            <ComboBox fx:id="cmbStatus" prefWidth="190"/>
+                        </HBox>
+                        <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+                            <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+                            <HBox alignment="CENTER_LEFT">
+                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label text="Registros" styleClass="section-title"/>
+                                    <Label text="Listado actualizado del personal administrativo." styleClass="muted"/>
+                                </VBox>
+                                <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+                            </HBox>
+                            <TableView fx:id="tblStaff" VBox.vgrow="ALWAYS" prefHeight="380">
+                                <columns>
+                                    <TableColumn fx:id="colPersonnel" text="NÚMERO DE PERSONAL" prefWidth="155"/>
+                                    <TableColumn fx:id="colName" text="NOMBRE" prefWidth="190"/>
+                                    <TableColumn fx:id="colEmail" text="CORREO INSTITUCIONAL" prefWidth="190"/>
+                                    <TableColumn fx:id="colStatus" text="ESTADO" prefWidth="90"/>
+                                    <TableColumn fx:id="colActions" text="ACCIONES" prefWidth="265" sortable="false"/>
+                                </columns>
+                                <placeholder><Label text="No hay personal administrativo para mostrar." styleClass="muted"/></placeholder>
+                            </TableView>
+                        </VBox>
+                    </VBox>
+                </StackPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

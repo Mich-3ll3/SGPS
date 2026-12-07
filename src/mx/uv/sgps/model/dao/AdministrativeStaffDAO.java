@@ -5,12 +5,13 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import mx.uv.sgps.model.dataaccess.DataBaseConnection;
+import mx.uv.sgps.model.dataaccess.DatabaseTransaction;
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.AdministrativeStaff;
 import mx.uv.sgps.service.interfaces.IAdministrativeStaffDAO;
@@ -21,12 +22,6 @@ import mx.uv.sgps.service.interfaces.IAdministrativeStaffDAO;
  */
 
 public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
-
-    private static final Logger LOGGER =
-            Logger.getLogger(AdministrativeStaffDAO.class.getName());
-
-    private static final int SUCCESS = 1;
-    private static final int FAILURE = -1;
 
     private static final String INSERT_STAFF_QUERY =
             "INSERT INTO PERSONAL_ADMINISTRATIVO "
@@ -59,54 +54,35 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
     private static final String SELECT_STAFF_BY_ID_QUERY =
             SELECT_STAFF_QUERY + "WHERE u.id = ?";
 
+    private final DatabaseTransaction transaction;
+
+    public AdministrativeStaffDAO() {
+        this.transaction = null;
+    }
+
+    public AdministrativeStaffDAO(DatabaseTransaction transaction) {
+        this.transaction = Objects.requireNonNull(transaction);
+    }
+
     @Override
     public int create(AdministrativeStaff administrativeStaff) throws DataAccessException {
 
+        if (transaction != null) {
+            return create(administrativeStaff, transaction.getConnection());
+        }
+
         try (Connection connection = DataBaseConnection.getConnection()) {
+
             return create(administrativeStaff, connection);
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error de conexión al registrar personal administrativo.",
-                    exception);
-
             throw new DataAccessException(
                     "Error al registrar personal administrativo.", exception);
         }
-    }
-
-    public int create(AdministrativeStaff administrativeStaff,Connection connection) 
-            throws DataAccessException {
-
-        int result = FAILURE;
-
-        try (PreparedStatement statement =
-                connection.prepareStatement(INSERT_STAFF_QUERY)) {
-
-            statement.setInt(1, administrativeStaff.getUserId());
-            statement.setString(2, administrativeStaff.getPersonnelNumber());
-
-            int affectedRows = statement.executeUpdate();
-
-            if (affectedRows > 0) {
-                result = SUCCESS;
-            }
-
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al registrar personal administrativo.", exception);
-
-            throw new DataAccessException(
-                    "Error al registrar personal administrativo.", exception);
-        }
-
-        return result;
     }
 
     @Override
-    public int existsByPersonnelNumber(String personnelNumber) throws DataAccessException {
-
-        int result = FAILURE;
+    public boolean existsByPersonnelNumber(String personnelNumber) throws DataAccessException {
 
         try (Connection connection = DataBaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(
@@ -115,20 +91,13 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
             statement.setString(1, personnelNumber);
 
             try (ResultSet resultSet = statement.executeQuery()) {
-                if (resultSet.next()) {
-                    result = SUCCESS;
-                }
+                return resultSet.next();
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al verificar el número de personal.", exception);
-
             throw new DataAccessException(
                     "Error al verificar el número de personal.", exception);
         }
-
-        return result;
     }
 
     @Override
@@ -146,11 +115,12 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar el personal administrativo.", exception);
-
             throw new DataAccessException(
                     "Error al consultar el personal administrativo.", exception);
+        }
+
+        if (staffList.isEmpty()) {
+            return Collections.emptyList();
         }
 
         return staffList;
@@ -171,17 +141,19 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
             statement.setString(3, searchPattern);
 
             try (ResultSet resultSet = statement.executeQuery()) {
+
                 while (resultSet.next()) {
                     staffList.add(buildAdministrativeStaff(resultSet));
                 }
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al buscar personal administrativo.", exception);
-
             throw new DataAccessException(
                     "Error al buscar personal administrativo.", exception);
+        }
+
+        if (staffList.isEmpty()) {
+            return Collections.emptyList();
         }
 
         return staffList;
@@ -190,8 +162,6 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
     @Override
     public Optional<AdministrativeStaff> findById(int userId) throws DataAccessException {
 
-        Optional<AdministrativeStaff> optionalStaff = Optional.empty();
-
         try (Connection connection = DataBaseConnection.getConnection();
                 PreparedStatement statement =
                         connection.prepareStatement(SELECT_STAFF_BY_ID_QUERY)) {
@@ -199,30 +169,40 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
             statement.setInt(1, userId);
 
             try (ResultSet resultSet = statement.executeQuery()) {
-                optionalStaff = buildOptionalAdministrativeStaff(resultSet);
+                return buildOptionalAdministrativeStaff(resultSet);
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar el personal seleccionado.", exception);
-
             throw new DataAccessException(
                     "Error al consultar el personal seleccionado.", exception);
         }
+    }
 
-        return optionalStaff;
+    private int create(AdministrativeStaff administrativeStaff,
+            Connection connection) throws DataAccessException {
+
+        try (PreparedStatement statement =
+                connection.prepareStatement(INSERT_STAFF_QUERY)) {
+
+            statement.setInt(1, administrativeStaff.getUserId());
+            statement.setString(2, administrativeStaff.getPersonnelNumber());
+
+            return statement.executeUpdate();
+
+        } catch (SQLException exception) {
+            throw new DataAccessException(
+                    "Error al registrar personal administrativo.", exception);
+        }
     }
 
     private Optional<AdministrativeStaff> buildOptionalAdministrativeStaff(ResultSet resultSet) 
             throws SQLException {
 
-        Optional<AdministrativeStaff> optionalStaff = Optional.empty();
-
         if (resultSet.next()) {
-            optionalStaff = Optional.of(buildAdministrativeStaff(resultSet));
+            return Optional.of(buildAdministrativeStaff(resultSet));
         }
 
-        return optionalStaff;
+        return Optional.empty();
     }
 
     private AdministrativeStaff buildAdministrativeStaff(ResultSet resultSet) throws SQLException {
@@ -231,6 +211,7 @@ public class AdministrativeStaffDAO implements IAdministrativeStaffDAO {
 
         administrativeStaff.setUserId(resultSet.getInt("id"));
         administrativeStaff.setPersonnelNumber(resultSet.getString("numero_personal"));
+
         administrativeStaff.setUser(UserDAO.buildUser(resultSet));
 
         return administrativeStaff;

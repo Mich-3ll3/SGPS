@@ -11,10 +11,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.Objects;
 
-import mx.uv.sgps.model.dataaccess.DataBaseConnection;
+import mx.uv.sgps.model.dataaccess.DatabaseTransaction;
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.Notification;
 import mx.uv.sgps.service.interfaces.INotificationDAO;
@@ -25,11 +24,11 @@ import mx.uv.sgps.service.interfaces.INotificationDAO;
  */
 public class NotificationDAO implements INotificationDAO {
 
-    private static final Logger LOGGER =
-            Logger.getLogger(NotificationDAO.class.getName());
+    private final Connection connection;
 
-    private static final int SUCCESS = 1;
-    private static final int FAILURE = -1;
+    public NotificationDAO(DatabaseTransaction transaction) {
+        connection = Objects.requireNonNull(transaction).getConnection();
+    }
 
     private static final String SELECT_NOTIFICATION_BASE_QUERY =
             "SELECT n.id, n.usuario_id, n.titulo, n.tipo, n.mensaje, n.leida, "
@@ -67,20 +66,6 @@ public class NotificationDAO implements INotificationDAO {
 
     @Override
     public int create(Notification notification) throws DataAccessException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return create(notification, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error de conexión al registrar la notificación.", exception);
-
-            throw new DataAccessException(
-                    "Error al registrar la notificación.", exception);
-        }
-    }
-
-    public int create(Notification notification, Connection connection) throws DataAccessException {
-        int generatedId = FAILURE;
-
         try (PreparedStatement statement = connection.prepareStatement(
                 INSERT_NOTIFICATION_QUERY, Statement.RETURN_GENERATED_KEYS)) {
             statement.setInt(1, notification.getUserId());
@@ -93,22 +78,13 @@ public class NotificationDAO implements INotificationDAO {
             } else {
                 statement.setNull(6, Types.INTEGER);
             }
-
-            int affectedRows = statement.executeUpdate();
-
-            if (affectedRows > 0) {
-                generatedId = getGeneratedId(statement);
+            if (statement.executeUpdate() != 1) {
+                throw new SQLException("No se registró la notificación.");
             }
-
+            return getGeneratedId(statement);
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al registrar la notificación.", exception);
-
-            throw new DataAccessException(
-                    "Error al registrar la notificación.", exception);
+            throw new DataAccessException("Error al registrar la notificación.", exception);
         }
-
-        return generatedId;
     }
 
     private int getGeneratedId(PreparedStatement statement)
@@ -117,7 +93,7 @@ public class NotificationDAO implements INotificationDAO {
         try (ResultSet resultSet = statement.getGeneratedKeys()) {
 
             if (resultSet.next()) {
-                return (int) resultSet.getLong(1);
+                return resultSet.getInt(1);
             } else {
                 throw new SQLException(
                         "No se obtuvo el identificador generado.");

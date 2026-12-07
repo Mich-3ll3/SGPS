@@ -6,11 +6,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.Objects;
 
-import mx.uv.sgps.model.dataaccess.DataBaseConnection;
+import mx.uv.sgps.model.dataaccess.DatabaseTransaction;
 import mx.uv.sgps.model.exception.DataAccessException;
 import mx.uv.sgps.model.pojo.AuditLog;
 import mx.uv.sgps.model.pojo.UserRole;
@@ -22,12 +22,6 @@ import mx.uv.sgps.service.interfaces.IAuditLogDAO;
  */
 
 public class AuditLogDAO implements IAuditLogDAO {
-
-    private static final Logger LOGGER =
-            Logger.getLogger(AuditLogDAO.class.getName());
-
-    private static final int SUCCESS = 1;
-    private static final int FAILURE = -1;
 
     private static final String INSERT_AUDIT_LOG_QUERY =
             "INSERT INTO BITACORA_AUDITORIA "
@@ -41,23 +35,14 @@ public class AuditLogDAO implements IAuditLogDAO {
             + "FROM BITACORA_AUDITORIA "
             + "ORDER BY fecha DESC, id DESC";
 
-    @Override
-    public int create(AuditLog auditLog) throws DataAccessException {
+    private final Connection connection;
 
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            return create(auditLog, connection);
-        } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error de conexión al registrar la auditoría.", exception);
-
-            throw new DataAccessException(
-                    "Error al registrar la auditoría.", exception);
-        }
+    public AuditLogDAO(DatabaseTransaction transaction) {
+        connection = Objects.requireNonNull(transaction).getConnection();
     }
 
-    public int create(AuditLog auditLog, Connection connection) throws DataAccessException {
-
-        int result = FAILURE;
+    @Override
+    public int create(AuditLog auditLog) throws DataAccessException {
 
         try (PreparedStatement statement =
                 connection.prepareStatement(INSERT_AUDIT_LOG_QUERY)) {
@@ -76,21 +61,12 @@ public class AuditLogDAO implements IAuditLogDAO {
 
             statement.setString(7, auditLog.getDetail());
 
-            int affectedRows = statement.executeUpdate();
-
-            if (affectedRows > 0) {
-                result = SUCCESS;
-            }
+            return statement.executeUpdate();
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al registrar la auditoría.", exception);
-
             throw new DataAccessException(
                     "Error al registrar la auditoría.", exception);
         }
-
-        return result;
     }
 
     @Override
@@ -98,9 +74,8 @@ public class AuditLogDAO implements IAuditLogDAO {
 
         List<AuditLog> auditLogs = new ArrayList<>();
 
-        try (Connection connection = DataBaseConnection.getConnection();
-                PreparedStatement statement =
-                        connection.prepareStatement(SELECT_ALL_AUDIT_LOGS_QUERY);
+        try (PreparedStatement statement =
+                connection.prepareStatement(SELECT_ALL_AUDIT_LOGS_QUERY);
                 ResultSet resultSet = statement.executeQuery()) {
 
             while (resultSet.next()) {
@@ -108,25 +83,30 @@ public class AuditLogDAO implements IAuditLogDAO {
             }
 
         } catch (SQLException exception) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar la bitácora de auditoría.", exception);
-
             throw new DataAccessException(
-                    "Error al consultar la bitácora de auditoría.", exception);
+                    "Error al consultar la bitácora de auditoría.",
+                    exception);
+        }
+
+        if (auditLogs.isEmpty()) {
+            return Collections.emptyList();
         }
 
         return auditLogs;
     }
 
-    private AuditLog buildAuditLog(ResultSet resultSet) throws SQLException {
+    private AuditLog buildAuditLog(ResultSet resultSet)
+            throws SQLException {
 
         AuditLog auditLog = new AuditLog();
 
         auditLog.setId(resultSet.getInt("id"));
         auditLog.setUserId(resultSet.getInt("usuario_id"));
         auditLog.setActorName(resultSet.getString("nombre_actor"));
+
         auditLog.setActorRole(
                 UserRole.valueOf(resultSet.getString("rol_actor")));
+
         auditLog.setAction(resultSet.getString("accion"));
         auditLog.setEntity(resultSet.getString("entidad"));
 
@@ -137,6 +117,7 @@ public class AuditLogDAO implements IAuditLogDAO {
         }
 
         auditLog.setDetail(resultSet.getString("detalle"));
+
         auditLog.setDate(
                 resultSet.getTimestamp("fecha").toLocalDateTime());
 
