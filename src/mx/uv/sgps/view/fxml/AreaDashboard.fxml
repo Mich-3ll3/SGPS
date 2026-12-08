@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="areaList" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="mx.uv.sgps.controller.AreaDashboardController"
+      stylesheets="@../student-management.css" styleClass="dashboard">
+    <Label text="GESTIÓN ACADÉMICA / ÁREAS" styleClass="eyebrow"/>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Áreas" styleClass="page-title"/>
+            <Label text="Registra y consulta las áreas de la Unidad Médica de Enseñanza." styleClass="muted" wrapText="true"/>
+        </VBox>
+        <Button text="+ Nueva área" onAction="#handleRegister" styleClass="primary-button"/>
+    </HBox>
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <TextField fx:id="txtSearch" promptText="Buscar por clave o nombre..." HBox.hgrow="ALWAYS" onAction="#handleSearch"/>
+        <Button text="Buscar" onAction="#handleSearch" styleClass="primary-button"/>
+    </HBox>
+    <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Registros" styleClass="section-title"/>
+                <Label text="Listado actualizado de áreas." styleClass="muted"/>
+            </VBox>
+            <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+        </HBox>
+        <TableView fx:id="tblAreas" VBox.vgrow="ALWAYS" prefHeight="380">
+            <columns>
+                <TableColumn fx:id="colCode" text="CLAVE" prefWidth="115"/>
+                <TableColumn fx:id="colName" text="NOMBRE" prefWidth="220"/>
+                <TableColumn fx:id="colDescription" text="DESCRIPCIÓN" prefWidth="470"/>
+                <TableColumn fx:id="colStatus" text="ESTADO" prefWidth="110"/>
+            </columns>
+            <placeholder><Label text="No hay áreas para mostrar." styleClass="muted"/></placeholder>
+        </TableView>
+    </VBox>
+</VBox>

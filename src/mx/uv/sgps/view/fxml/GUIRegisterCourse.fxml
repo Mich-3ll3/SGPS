@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<ScrollPane fitToWidth="true" styleClass="dashboard" stylesheets="@../student-management.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mx.uv.sgps.controller.RegisterCourseController">
+    <content>
+        <VBox fx:id="form" spacing="15" styleClass="dashboard">
+            <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+            <Label text="GESTIÓN ACADÉMICA / CURSOS" styleClass="eyebrow"/>
+            <Label text="Registrar curso" styleClass="page-title"/>
+            <Label text="Configura la oferta académica y sus horarios de impartición." styleClass="muted"/>
+            <VBox spacing="12" styleClass="card">
+                <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+                <Label text="Información general" styleClass="section-title"/>
+                <GridPane hgap="14" vgap="8">
+                    <columnConstraints><ColumnConstraints percentWidth="50"/><ColumnConstraints percentWidth="50"/></columnConstraints>
+                    <Label text="Clave de materia" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <Label text="Nombre de materia" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    <TextField fx:id="txtSubjectCode" editable="false" styleClass="readonly-field" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtSubjectName" editable="false" styleClass="readonly-field" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    <Label text="Clave del curso *" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <Label text="Cupo *" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    <TextField fx:id="txtCourseCode" promptText="NRC o clave del curso" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtCapacity" promptText="Número de estudiantes" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    <Label text="Periodo escolar * (AAAA01 / AAAA51)" styleClass="field-label" GridPane.rowIndex="4" GridPane.columnIndex="0" GridPane.columnSpan="2"/>
+                    <TextField fx:id="txtPeriod" promptText="Ej. 202701" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                    <Label text="Fecha de inicio *" styleClass="field-label" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                    <Label text="Fecha de fin *" styleClass="field-label" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                    <DatePicker fx:id="dpStart" maxWidth="Infinity" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                    <DatePicker fx:id="dpEnd" maxWidth="Infinity" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                    <Label text="Área *" styleClass="field-label" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                    <Label text="Tutor *" styleClass="field-label" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+                    <ComboBox fx:id="cmbArea" promptText="Seleccionar área" maxWidth="Infinity" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbTutor" promptText="Seleccionar tutor" maxWidth="Infinity" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+                </GridPane>
+            </VBox>
+            <VBox spacing="12" styleClass="card">
+                <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+                <Label text="Horarios de impartición" styleClass="section-title"/>
+                <Label text="Añade al menos un bloque semanal. Utiliza HH:mm en formato de 24 horas." styleClass="muted" wrapText="true"/>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <ComboBox fx:id="cmbDay" promptText="Día" prefWidth="145"/>
+                    <TextField fx:id="txtStartTime" promptText="Inicio 08:00" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="txtEndTime" promptText="Fin 10:00" HBox.hgrow="ALWAYS"/>
+                    <Button text="Agregar" onAction="#handleAddSchedule" styleClass="primary-button"/>
+                </HBox>
+                <TableView fx:id="tblSchedules" prefHeight="160">
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colDay" text="DÍA"/>
+                        <TableColumn fx:id="colStart" text="INICIO"/>
+                        <TableColumn fx:id="colEnd" text="FIN"/>
+                    </columns>
+                    <placeholder><Label text="Agrega los horarios de impartición."/></placeholder>
+                </TableView>
+                <Button text="Quitar horario seleccionado" onAction="#handleRemoveSchedule" styleClass="outline-button"/>
+            </VBox>
+            <HBox alignment="CENTER_RIGHT" spacing="12">
+                <Button text="Cancelar" onAction="#handleCancel" styleClass="outline-button"/>
+                <Button fx:id="btnRegister" text="Registrar" onAction="#handleRegister" styleClass="primary-button"/>
+            </HBox>
+        </VBox>
+    </content>
+</ScrollPane>

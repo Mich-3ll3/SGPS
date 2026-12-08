@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="tutorList" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="mx.uv.sgps.controller.TutorDashboardController">
+    <Label text="MÓDULO DE USUARIOS / TUTORES" styleClass="eyebrow"/>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Tutores" styleClass="page-title"/>
+            <Label text="Registra y consulta los tutores de la Unidad Médica de Enseñanza." styleClass="muted" wrapText="true"/>
+        </VBox>
+        <Button text="+ Nuevo tutor" onAction="#handleRegister" styleClass="primary-button"/>
+    </HBox>
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <TextField fx:id="txtSearch" promptText="Buscar por nombre, correo o número de personal..." onAction="#handleSearch" HBox.hgrow="ALWAYS"/>
+        <Button text="Buscar" onAction="#handleSearch" styleClass="primary-button"/>
+    </HBox>
+    <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Registros" styleClass="section-title"/>
+                <Label text="Listado actualizado de los tutores." styleClass="muted"/>
+            </VBox>
+            <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+        </HBox>
+        <TableView fx:id="tblTutors" VBox.vgrow="ALWAYS" prefHeight="380">
+            <columns>
+                <TableColumn fx:id="colPersonnel" text="NÚMERO DE PERSONAL" prefWidth="155"/>
+                <TableColumn fx:id="colName" text="NOMBRE" prefWidth="235"/>
+                <TableColumn fx:id="colEmail" text="CORREO INSTITUCIONAL" prefWidth="255"/>
+                <TableColumn fx:id="colStatus" text="ESTADO" prefWidth="120"/>
+                <TableColumn fx:id="colActions" text="ACCIONES" prefWidth="175" sortable="false"/>
+            </columns>
+            <placeholder><Label text="No hay tutores para mostrar." styleClass="muted"/></placeholder>
+        </TableView>
+    </VBox>
+</VBox>

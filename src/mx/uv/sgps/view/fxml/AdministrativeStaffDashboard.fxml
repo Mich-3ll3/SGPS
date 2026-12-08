@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane prefWidth="1360.0" prefHeight="720.0" stylesheets="@../student-management.css"
+            xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="mx.uv.sgps.controller.AdministrativeStaffDashboardController" styleClass="dashboard">
+    <left>
+        <VBox prefWidth="220" spacing="18" styleClass="sidebar">
+            <padding><Insets top="26" right="14" bottom="20" left="14"/></padding>
+            <VBox spacing="5">
+                <Label text="SGPS" styleClass="brand"/>
+                <Label text="UNIDAD MÉDICA DE ENSEÑANZA" wrapText="true" styleClass="brand-subtitle"/>
+            </VBox>
+            <Label text="GESTIÓN ACADÉMICA" styleClass="sidebar-caption"/>
+            <Button fx:id="btnStudents" text="Estudiantes" onAction="#handleShowList" maxWidth="Infinity" styleClass="nav-active"/>
+            <Button fx:id="btnTutors" text="Tutores" onAction="#handleShowTutors" maxWidth="Infinity" styleClass="nav-button"/>
+            <Button fx:id="btnAreas" text="Áreas" onAction="#handleShowAreas" maxWidth="Infinity" styleClass="nav-button"/>
+            <Button fx:id="btnCourses" text="Cursos" onAction="#handleShowCourses" maxWidth="Infinity" styleClass="nav-button"/>
+            <Button fx:id="btnManageCourses" text="Gestionar cursos" onAction="#handleShowManageCourses" maxWidth="Infinity" styleClass="nav-button"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="Prácticas profesionales y servicio social" wrapText="true" styleClass="brand-subtitle"/>
+            <Button text="Cerrar sesión" onAction="#handleLogout" maxWidth="Infinity" styleClass="nav-button"/>
+        </VBox>
+    </left>
+    <center>
+        <BorderPane>
+            <top>
+                <HBox alignment="CENTER_RIGHT" spacing="12" styleClass="topbar">
+                    <padding><Insets top="14" right="26" bottom="14" left="26"/></padding>
+                    <VBox spacing="3" alignment="CENTER_RIGHT">
+                        <Label fx:id="lblStaffMember" styleClass="field-label"/>
+                        <Label text="Personal administrativo" styleClass="muted"/>
+                    </VBox>
+                </HBox>
+            </top>
+            <center>
+                <StackPane fx:id="contentHost" alignment="TOP_LEFT">
+                    <padding><Insets top="28" right="30" bottom="28" left="30"/></padding>
+                    <VBox fx:id="listView" spacing="18">
+                        <Label text="MÓDULO DE USUARIOS / ESTUDIANTES" styleClass="eyebrow"/>
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="Estudiantes" styleClass="page-title"/>
+                                <Label text="Registra, consulta y administra el estado de los estudiantes." styleClass="muted" wrapText="true"/>
+                            </VBox>
+                            <Button text="+ Registrar" onAction="#handleRegister" styleClass="primary-button"/>
+                        </HBox>
+                        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+                            <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+                            <TextField fx:id="txtSearch" promptText="Buscar por matrícula, nombre o correo..." onAction="#handleSearch" HBox.hgrow="ALWAYS"/>
+                            <Button text="Buscar" onAction="#handleSearch" styleClass="primary-button"/>
+                        </HBox>
+                        <HBox spacing="16" alignment="CENTER_LEFT" styleClass="card">
+                            <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+                            <Label text="FILTRAR POR" styleClass="eyebrow"/>
+                            <ComboBox fx:id="cmbStatus" prefWidth="190"/>
+                        </HBox>
+                        <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+                            <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+                            <HBox alignment="CENTER_LEFT">
+                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                    <Label text="Registros" styleClass="section-title"/>
+                                    <Label text="Listado actualizado de los estudiantes." styleClass="muted"/>
+                                </VBox>
+                                <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+                            </HBox>
+                            <TableView fx:id="tblStudents" VBox.vgrow="ALWAYS" prefHeight="380">
+                                <columns>
+                                    <TableColumn fx:id="colEnrollment" text="MATRÍCULA" prefWidth="105"/>
+                                    <TableColumn fx:id="colName" text="NOMBRE" prefWidth="190"/>
+                                    <TableColumn fx:id="colEmail" text="CORREO INSTITUCIONAL" prefWidth="190"/>
+                                    <TableColumn fx:id="colInstitution" text="INSTITUCIÓN EDUCATIVA" prefWidth="180"/>
+                                    <TableColumn fx:id="colStatus" text="ESTADO" prefWidth="90"/>
+                                    <TableColumn fx:id="colActions" text="ACCIONES" prefWidth="265" sortable="false"/>
+                                </columns>
+                                <placeholder><Label text="No hay estudiantes para mostrar." styleClass="muted"/></placeholder>
+                            </TableView>
+                        </VBox>
+                    </VBox>
+                </StackPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

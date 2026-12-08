@@ -1,0 +1,43 @@
+.auth-root {
+    -fx-background-color: linear-gradient(to bottom right, #F4F4F9, #EDEBFA);
+    -fx-font-family: "Segoe UI";
+}
+.auth-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 18;
+    -fx-padding: 28 34 28 34;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.12), 18, 0.18, 0, 6);
+}
+.auth-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1F2937; }
+.auth-subtitle { -fx-font-size: 12px; -fx-text-fill: #6B7280; }
+.auth-field-label { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #374151; }
+.text-field, .password-field {
+    -fx-background-color: #F9FAFB;
+    -fx-background-radius: 8;
+    -fx-border-color: #D1D5DB;
+    -fx-border-radius: 8;
+    -fx-padding: 8 10;
+    -fx-pref-height: 40px;
+}
+.text-field:focused, .password-field:focused { -fx-border-color: #534AB7; }
+.primary-button {
+    -fx-background-color: #534AB7;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-pref-height: 42px;
+    -fx-cursor: hand;
+}
+.secondary-button {
+    -fx-background-color: #EEF2FF;
+    -fx-text-fill: #534AB7;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-pref-height: 36px;
+    -fx-cursor: hand;
+}
+.link-button { -fx-background-color: transparent; -fx-text-fill: #534AB7; -fx-cursor: hand; }
+.requirements { -fx-background-color: #F9FAFB; -fx-background-radius: 10; -fx-padding: 8; }
+.error-label { -fx-text-fill: #B91C1C; -fx-font-size: 11px; }

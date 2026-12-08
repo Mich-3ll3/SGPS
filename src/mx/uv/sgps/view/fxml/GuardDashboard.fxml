@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox fx:id="guardList" spacing="18" xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../student-management.css"
+      fx:controller="mx.uv.sgps.controller.GuardDashboardController" styleClass="dashboard">
+    <Label text="GESTIÓN ACADÉMICA / GUARDIAS" styleClass="eyebrow"/>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="Guardias" styleClass="page-title"/>
+            <Label text="Registra y modifica las guardias de los estudiantes inscritos." styleClass="muted" wrapText="true"/>
+        </VBox>
+        <Button text="Modificar guardia" onAction="#handleEdit" styleClass="outline-button"/>
+        <Button text="+ Nueva guardia" onAction="#handleRegister" styleClass="primary-button"/>
+    </HBox>
+    <HBox spacing="12" alignment="CENTER_LEFT" styleClass="card">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <TextField fx:id="txtSearch" promptText="Buscar por matrícula, nombre o curso..." HBox.hgrow="ALWAYS" onAction="#handleSearch"/>
+        <Button text="Buscar" onAction="#handleSearch" styleClass="primary-button"/>
+    </HBox>
+    <VBox spacing="12" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding><Insets top="20" right="16" bottom="16" left="16"/></padding>
+        <HBox alignment="CENTER_LEFT">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label text="Registros" styleClass="section-title"/>
+                <Label text="Selecciona una guardia para modificarla." styleClass="muted"/>
+            </VBox>
+            <Label fx:id="lblCount" text="0 registros" styleClass="count-label"/>
+        </HBox>
+        <TableView fx:id="tblGuards" VBox.vgrow="ALWAYS" prefHeight="380">
+            <columns>
+                <TableColumn fx:id="colEnrollment" text="MATRÍCULA" prefWidth="110"/>
+                <TableColumn fx:id="colName" text="ESTUDIANTE" prefWidth="220"/>
+                <TableColumn fx:id="colCourse" text="CURSO" prefWidth="210"/>
+                <TableColumn fx:id="colDate" text="FECHA" prefWidth="100"/>
+                <TableColumn fx:id="colTime" text="HORARIO" prefWidth="130"/>
+                <TableColumn fx:id="colAttendance" text="ASISTENCIA" prefWidth="110"/>
+            </columns>
+            <placeholder><Label text="No hay guardias para mostrar." styleClass="muted"/></placeholder>
+        </TableView>
+    </VBox>
+</VBox>
