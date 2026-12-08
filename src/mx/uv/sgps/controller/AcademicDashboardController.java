@@ -64,12 +64,18 @@ public class AcademicDashboardController {
     }
 
     private void buildNavigation(UserRole role) {
+
         if (role == UserRole.COORDINADOR) {
-            addModule("Asignación de áreas", "AreaAssignmentDashboard.fxml");
+            addModule("Asignación de áreas",
+                    "AreaAssignmentDashboard.fxml");
+
+            addModule("Validar constancias",
+                    "GUIValidateConstancy.fxml");
         }
 
         if (role == UserRole.ESTUDIANTE) {
-            addModule("Inscripción a cursos", "EnrollmentDashboard.fxml");
+            addModule("Inscripción a cursos",
+                    "EnrollmentDashboard.fxml");
         }
 
         if (role == UserRole.COORDINADOR || role == UserRole.TUTOR) {
